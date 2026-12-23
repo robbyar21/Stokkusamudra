@@ -1,0 +1,4032 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Permintaan Barang - Manajemen Stok Gudang & Toko</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: light only;
+      font-size: 14px;
+    }
+    html {
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+      overflow-x: hidden;
+    }
+    html.dark {
+      color-scheme: dark only;
+    }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    /* Cegah Android WebView / APK auto-dark-mode merusak warna custom */
+    @media (prefers-color-scheme: dark) {
+      html:not(.dark), html:not(.dark) body {
+        background-color: #f1f5f9 !important;
+        color: #0f172a !important;
+      }
+    }
+    /* Compact APK sizing agar tidak kebesaran di layar HP */
+    @media (max-width: 767px) {
+      :root {
+        font-size: 13.5px;
+      }
+      .main-content-pad {
+        padding-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+      }
+      main h2 {
+        font-size: 1.25rem !important;
+        line-height: 1.65rem !important;
+      }
+      main h3 {
+        font-size: 0.95rem !important;
+      }
+      input, select, textarea {
+        font-size: 13.5px !important;
+      }
+    }
+    /* Perapihan Dark Mode untuk filter bar, input date, dan tombol di APK */
+    html.dark .hist-filter-panel,
+    html.dark .hist-date-box {
+      background-color: #0f172a !important;
+      border-color: #243248 !important;
+    }
+    html.dark input[type="date"] {
+      color-scheme: dark;
+    }
+    html:not(.dark) input[type="date"] {
+      color-scheme: light;
+    }
+    html.dark .hist-date-box select,
+    html.dark .hist-date-box input[type="date"] {
+      background-color: #1e293b !important;
+      color: #f1f5f9 !important;
+      border-color: #334155 !important;
+    }
+    html:not(.dark) .hist-date-box select,
+    html:not(.dark) .hist-date-box input[type="date"] {
+      background-color: #ffffff !important;
+      color: #0f172a !important;
+      border-color: #cbd5e1 !important;
+    }
+    html.dark #mobile-nav {
+      background-color: #0f172a !important;
+      border-color: #1e293b !important;
+      padding-bottom: calc(0.375rem + env(safe-area-inset-bottom, 0px));
+    }
+    html:not(.dark) #mobile-nav {
+      background-color: #ffffff !important;
+      border-color: #e2e8f0 !important;
+      padding-bottom: calc(0.375rem + env(safe-area-inset-bottom, 0px));
+    }
+    html.dark #mobile-nav button.text-slate-500 {
+      color: #94a3b8 !important;
+    }
+    html.dark #mobile-nav button.text-blue-600 {
+      color: #60a5fa !important;
+    }
+    html.dark body {
+      background-color: #0b1120;
+      color: #f1f5f9;
+    }
+
+    /* ============ DARK MODE OVERRIDES (hanya aktif saat html.dark) ============ */
+    html.dark .bg-white { background-color: #131c2e !important; }
+    html.dark .bg-slate-50 { background-color: #0f172a !important; }
+    html.dark .bg-slate-50\/50, html.dark .bg-slate-50\/60, html.dark .bg-slate-50\/70 { background-color: rgba(15, 23, 42, 0.72) !important; }
+    html.dark .bg-slate-100, html.dark .bg-slate-100\/90 { background-color: #1e293b !important; }
+    html.dark .bg-slate-200 { background-color: #334155 !important; }
+    html.dark .bg-blue-50, html.dark .bg-blue-50\/60 { background-color: rgba(30, 58, 138, 0.28) !important; }
+    html.dark .bg-blue-100 { background-color: rgba(30, 64, 175, 0.35) !important; }
+    html.dark .bg-emerald-50 { background-color: rgba(6, 78, 59, 0.32) !important; }
+    html.dark .bg-emerald-100 { background-color: rgba(6, 95, 70, 0.45) !important; }
+    html.dark .bg-amber-50, html.dark .bg-amber-50\/70 { background-color: rgba(120, 53, 15, 0.28) !important; }
+    html.dark .bg-amber-100 { background-color: rgba(146, 64, 14, 0.45) !important; }
+    html.dark .bg-red-50 { background-color: rgba(127, 29, 29, 0.3) !important; }
+    html.dark .bg-red-100 { background-color: rgba(153, 27, 27, 0.45) !important; }
+
+    html.dark .text-slate-900 { color: #f8fafc !important; }
+    html.dark .text-slate-800 { color: #e2e8f0 !important; }
+    html.dark .text-slate-700 { color: #cbd5e1 !important; }
+    html.dark .text-slate-600 { color: #94a3b8 !important; }
+    html.dark .text-slate-500 { color: #64748b !important; }
+    html.dark .text-blue-900, html.dark .text-blue-800, html.dark .text-blue-700 { color: #93c5fd !important; }
+    html.dark .text-emerald-800, html.dark .text-emerald-700 { color: #6ee7b7 !important; }
+    html.dark .text-amber-900, html.dark .text-amber-800, html.dark .text-amber-700 { color: #fcd34d !important; }
+    html.dark .text-red-800, html.dark .text-red-700, html.dark .text-red-600 { color: #fca5a5 !important; }
+
+    html.dark .border-slate-100, html.dark .border-slate-200, html.dark .border-slate-300 { border-color: #243248 !important; }
+    html.dark .border-blue-200, html.dark .border-blue-300 { border-color: #1e40af !important; }
+    html.dark .border-emerald-200, html.dark .border-emerald-300 { border-color: #065f46 !important; }
+    html.dark .border-amber-200, html.dark .border-amber-300 { border-color: #92400e !important; }
+    html.dark .border-red-200, html.dark .border-red-300 { border-color: #991b1b !important; }
+
+    html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
+    html.dark .divide-slate-200 > :not([hidden]) ~ :not([hidden]) {
+      border-color: #1e293b !important;
+    }
+
+    html.dark input, html.dark select, html.dark textarea {
+      background-color: #0f172a !important;
+      color: #f8fafc !important;
+      border-color: #334155 !important;
+    }
+    html.dark input::placeholder, html.dark textarea::placeholder {
+      color: #64748b !important;
+    }
+
+    /* Fix filter bar buttons di Light Mode agar tetap terbaca */
+    html:not(.dark) .hist-filter-panel {
+      background-color: #f8fafc !important;
+      border-color: #e2e8f0 !important;
+    }
+    html:not(.dark) .hist-date-box {
+      background-color: #ffffff !important;
+      border-color: #cbd5e1 !important;
+    }
+    html:not(.dark) .hist-qdate-inactive {
+      background-color: #e2e8f0 !important;
+      color: #334155 !important;
+    }
+    html:not(.dark) .hist-qdate-inactive:hover {
+      background-color: #cbd5e1 !important;
+    }
+    html.dark .hist-qdate-inactive {
+      background-color: #1e293b !important;
+      color: #cbd5e1 !important;
+    }
+    html.dark .hist-qdate-inactive:hover {
+      background-color: #334155 !important;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 9999px; }
+    html.dark ::-webkit-scrollbar-thumb { background: #334155; }
+    html.dark ::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+    @keyframes blinkColon {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0.2; }
+    }
+    .clock-colon {
+      display: inline-block;
+      animation: blinkColon 1s steps(1, end) infinite;
+    }
+    .fade-in {
+      animation: fadeIn 0.2s ease-in-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media (max-width: 767px) {
+      .main-content-pad {
+        padding-bottom: 5.5rem;
+      }
+    }
+  
+    /* ============ ADAPTIVE / FLUID RESPONSIVE HP (V1-1) ============ */
+    @media (max-width: 767px) {
+      :root {
+        font-size: clamp(12.5px, 3.5vw, 13.8px);
+      }
+      .main-content-pad {
+        padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
+      }
+      main h2 {
+        font-size: clamp(1.15rem, 5.2vw, 1.4rem) !important;
+        line-height: 1.35 !important;
+      }
+      main h3 {
+        font-size: clamp(0.92rem, 4vw, 1.05rem) !important;
+      }
+      input, select, textarea {
+        font-size: max(13.5px, 1rem) !important;
+      }
+    }
+    @media (max-width: 359px) {
+      :root {
+        font-size: 12px;
+      }
+    }
+    @media (min-width: 390px) and (max-width: 480px) {
+      :root {
+        font-size: 13.8px;
+      }
+    }
+
+  </style>
+</head>
+<body class="min-h-screen flex flex-col md:flex-row">
+
+  <!-- ================= SIDEBAR DESKTOP ================= -->
+  <aside class="hidden md:flex md:flex-col md:w-64 bg-slate-900 text-slate-100 shrink-0 min-h-screen sticky top-0 h-screen">
+    <div class="p-5 border-b border-slate-800 flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center shadow-lg shadow-blue-900/40 shrink-0">
+        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+        </svg>
+      </div>
+      <div class="overflow-hidden">
+        <h1 class="font-bold text-base leading-tight truncate">REQUEST</h1>
+        <p class="text-xs text-slate-400 truncate">Permintaan Barang • v1.1</p>
+      </div>
+    </div>
+
+    <nav class="flex-1 p-3 space-y-1.5" id="desktop-nav"></nav>
+
+    <div class="p-4 border-t border-slate-800 space-y-2">
+      <p class="text-[11px] text-slate-500 text-center">Tersimpan otomatis di perangkat</p>
+    </div>
+  </aside>
+
+  <!-- ================= HEADER MOBILE ================= -->
+  <header class="md:hidden bg-slate-900 text-white px-4 py-3 flex items-center justify-between sticky top-0 z-30 shadow-md">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center">
+        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="font-bold text-sm leading-tight">REQUEST v1.1</h1>
+        <p class="text-[11px] text-slate-400">Permintaan Barang</p>
+      </div>
+    </div>
+    <button
+      type="button"
+      onclick="toggleMenuDrawer(event)"
+      aria-label="Menu Pengaturan Tampilan"
+      class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition"
+    >
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+      </svg>
+    </button>
+  </header>
+
+  <!-- ================= TOMBOL GARIS 3 DESKTOP (POJOK KANAN ATAS) ================= -->
+  <div class="hidden md:block fixed top-4 right-5 z-40">
+    <button
+      type="button"
+      onclick="toggleMenuDrawer(event)"
+      aria-label="Menu Pengaturan Tampilan"
+      class="p-2.5 rounded-xl bg-white border border-slate-200 shadow-sm hover:bg-slate-100 text-slate-700 transition flex items-center gap-2"
+    >
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- ================= PANEL DROPDOWN PENGATURAN (DARK / LIGHT MODE) ================= -->
+  <div id="menu-drawer-backdrop" onclick="closeMenuDrawer()" class="hidden fixed inset-0 z-40 bg-black/20 backdrop-blur-[1px]"></div>
+  <div id="menu-drawer-panel" class="hidden fixed top-14 md:top-16 right-4 md:right-5 z-50 w-72 bg-white border border-slate-200 rounded-2xl shadow-xl p-4 space-y-3.5 fade-in">
+    <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+      <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Pengaturan & Utilitas</span>
+      <button type="button" onclick="closeMenuDrawer()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+    <div class="flex items-center justify-between">
+      <div>
+        <p class="text-sm font-semibold text-slate-900">Dark Mode</p>
+        <p class="text-[11px] text-slate-500" id="theme-status-label">Mode Terang aktif</p>
+      </div>
+      <button
+        type="button"
+        id="theme-toggle-btn"
+        onclick="toggleThemeMode()"
+        aria-label="Aktifkan/Nonaktifkan Dark Mode"
+        class="relative inline-flex h-6 w-11 items-center rounded-full bg-slate-300 transition-colors focus:outline-none"
+      >
+        <span id="theme-toggle-knob" class="inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform translate-x-1"></span>
+      </button>
+    </div>
+    <div class="flex items-center justify-between pt-2.5 border-t border-slate-100">
+      <div>
+        <p class="text-sm font-semibold text-slate-900">Auto-WA</p>
+        <p class="text-[11px] text-slate-500" id="autowa-status-label">Nonaktif</p>
+      </div>
+      <button
+        type="button"
+        id="btn-wa-auto"
+        onclick="toggleAutoWaPrompt()"
+        aria-label="Aktifkan/Nonaktifkan Auto-WA"
+        class="relative inline-flex h-6 w-11 items-center rounded-full bg-slate-300 transition-colors focus:outline-none"
+      >
+        <span id="autowa-toggle-knob" class="inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform translate-x-1"></span>
+      </button>
+    </div>
+    <div class="pt-2.5 border-t border-slate-100">
+      <button
+        type="button"
+        onclick="exportHistoryCSV(); closeMenuDrawer();"
+        class="w-full flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 text-xs sm:text-sm font-semibold px-3.5 py-2.5 rounded-xl transition"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+        </svg>
+        Export CSV Riwayat
+      </button>
+    </div>
+    <div class="pt-2.5 border-t border-slate-100">
+      <button
+        type="button"
+        onclick="openUpdateAppModal(); closeMenuDrawer();"
+        class="w-full flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold px-3.5 py-2.5 rounded-xl shadow-sm transition"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+        </svg>
+        Update Aplikasi
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= KONTEN UTAMA ================= -->
+  <main class="flex-1 main-content-pad min-w-0">
+    <div class="max-w-6xl mx-auto p-4 sm:p-6 lg:p-8">
+
+      <!-- ================================================== -->
+      <!-- MENU 1: FORM PERMINTAAN BARANG                     -->
+      <!-- ================================================== -->
+      <section id="view-form" class="fade-in space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Permintaan Barang</h2>
+            <p class="text-sm text-slate-500 mt-0.5">Isi detail barang yang dibutuhkan untuk gudang atau toko, lalu klik Proses Permintaan.</p>
+          </div>
+          <div class="text-xs font-medium text-slate-600 bg-white border border-slate-200 px-3 py-1.5 rounded-full self-start sm:self-auto flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span id="live-clock">--</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Kolom Form Input -->
+          <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+            <h3 class="text-base font-semibold text-slate-800 mb-4 flex items-center gap-2">
+              <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+              </svg>
+              Input Barang
+            </h3>
+
+            <form id="item-form" onsubmit="event.preventDefault(); handleAddToDraft();" class="space-y-4">
+              <!-- Nama Barang -->
+              <div>
+                <label for="input-nama" class="block text-sm font-medium text-slate-700 mb-1">
+                  Nama Barang <span class="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="input-nama"
+                  placeholder="Contoh: Baut Baja M10, Mur 12mm, Ring Plat..."
+                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
+                />
+              </div>
+
+              <!-- Satuan (PCS / PAK / DUS) -->
+              <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1.5">Satuan</label>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  <label class="relative cursor-pointer">
+                    <input type="radio" name="satuan" value="pcs" checked onchange="toggleSatuanFields()" class="peer sr-only" />
+                    <div class="flex items-center justify-center gap-1.5 px-2 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-medium text-slate-600 peer-checked:border-blue-600 peer-checked:bg-blue-50 peer-checked:text-blue-700 transition">
+                      <span>PCS</span>
+                    </div>
+                  </label>
+                  <label class="relative cursor-pointer">
+                    <input type="radio" name="satuan" value="pak" onchange="toggleSatuanFields()" class="peer sr-only" />
+                    <div class="flex items-center justify-center gap-1.5 px-2 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-medium text-slate-600 peer-checked:border-blue-600 peer-checked:bg-blue-50 peer-checked:text-blue-700 transition">
+                      <span>PAK</span>
+                    </div>
+                  </label>
+                  <label class="relative cursor-pointer">
+                    <input type="radio" name="satuan" value="dus" onchange="toggleSatuanFields()" class="peer sr-only" />
+                    <div class="flex items-center justify-center gap-1.5 px-2 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-medium text-slate-600 peer-checked:border-blue-600 peer-checked:bg-blue-50 peer-checked:text-blue-700 transition">
+                      <span>DUS</span>
+                    </div>
+                  </label>
+                  <label class="relative cursor-pointer">
+                    <input type="radio" name="satuan" value="karung" onchange="toggleSatuanFields()" class="peer sr-only" />
+                    <div class="flex items-center justify-center gap-1.5 px-2 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-medium text-slate-600 peer-checked:border-blue-600 peer-checked:bg-blue-50 peer-checked:text-blue-700 transition">
+                      <span>KARUNG</span>
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              <!-- MODE PCS -->
+              <div id="fields-pcs" class="space-y-3">
+                <div>
+                  <label for="input-jumlah-pcs" class="block text-sm font-medium text-slate-700 mb-1">
+                    Isi / Jumlah (PCS) <span class="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="number"
+                    id="input-jumlah-pcs"
+                    min="1"
+                    oninput="updateEstimasiPcs()"
+                    placeholder="Contoh: 100"
+                    class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
+                  />
+                </div>
+              </div>
+
+              <!-- MODE PAK -->
+              <div id="fields-pak" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="input-jumlah-pak" class="block text-sm font-medium text-slate-700 mb-1">
+                    Jumlah Pak <span class="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="number"
+                    id="input-jumlah-pak"
+                    min="1"
+                    oninput="updateEstimasiPcs()"
+                    placeholder="Contoh: 5"
+                    class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
+                  />
+                </div>
+                <div>
+                  <label for="input-isi-pak" class="block text-sm font-medium text-slate-700 mb-1">
+                    Isi per Pak (pcs) <span class="text-slate-400 font-normal text-xs">(opsional)</span>
+                  </label>
+                  <input
+                    type="number"
+                    id="input-isi-pak"
+                    min="1"
+                    oninput="updateEstimasiPcs()"
+                    placeholder="Kosongkan jika tidak tahu"
+                    class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
+                  />
+                </div>
+              </div>
+
+              <!-- MODE DUS (Bertingkat vs Langsung PCS) -->
+              <div id="fields-dus" class="hidden space-y-3 bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">Struktur Isi Dus</label>
+                  <div class="grid grid-cols-2 gap-2">
+                    <label class="relative cursor-pointer">
+                      <input type="radio" name="dus_mode" value="pak_pcs" checked onchange="toggleDusModeFields()" class="peer sr-only" />
+                      <div class="px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-center text-xs font-semibold text-slate-600 peer-checked:border-blue-600 peer-checked:bg-blue-50 peer-checked:text-blue-700 transition">
+                        Dus → Pak → PCS
+                      </div>
+                    </label>
+                    <label class="relative cursor-pointer">
+                      <input type="radio" name="dus_mode" value="direct_pcs" onchange="toggleDusModeFields()" class="peer sr-only" />
+                      <div class="px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-center text-xs font-semibold text-slate-600 peer-checked:border-blue-600 peer-checked:bg-blue-50 peer-checked:text-blue-700 transition">
+                        Dus → Langsung PCS
+                      </div>
+                    </label>
+                  </div>
+                </div>
+
+                <!-- Sub-mode Bertingkat -->
+                <div id="dus-sub-pak-pcs" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <div>
+                    <label for="input-jumlah-dus" class="block text-xs font-semibold text-slate-700 mb-1">
+                      Jumlah Dus <span class="text-red-500">*</span>
+                    </label>
+                    <input
+                      type="number"
+                      id="input-jumlah-dus"
+                      min="1"
+                      oninput="updateEstimasiPcs()"
+                      placeholder="Contoh: 2"
+                      class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+                    />
+                  </div>
+                  <div>
+                    <label for="input-pak-per-dus" class="block text-xs font-semibold text-slate-700 mb-1">
+                      Pak / Dus <span class="text-slate-400 font-normal">(opsional)</span>
+                    </label>
+                    <input
+                      type="number"
+                      id="input-pak-per-dus"
+                      min="1"
+                      oninput="updateEstimasiPcs()"
+                      placeholder="Contoh: 10"
+                      class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+                    />
+                  </div>
+                  <div>
+                    <label for="input-pcs-per-pak-dus" class="block text-xs font-semibold text-slate-700 mb-1">
+                      PCS / Pak <span class="text-slate-400 font-normal">(opsional)</span>
+                    </label>
+                    <input
+                      type="number"
+                      id="input-pcs-per-pak-dus"
+                      min="1"
+                      oninput="updateEstimasiPcs()"
+                      placeholder="Contoh: 50"
+                      class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+                    />
+                  </div>
+                </div>
+
+                <!-- Sub-mode Langsung PCS -->
+                <div id="dus-sub-direct-pcs" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div>
+                    <label for="input-jumlah-dus-direct" class="block text-xs font-semibold text-slate-700 mb-1">
+                      Jumlah Dus <span class="text-red-500">*</span>
+                    </label>
+                    <input
+                      type="number"
+                      id="input-jumlah-dus-direct"
+                      min="1"
+                      oninput="updateEstimasiPcs()"
+                      placeholder="Contoh: 2"
+                      class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+                    />
+                  </div>
+                  <div>
+                    <label for="input-pcs-per-dus" class="block text-xs font-semibold text-slate-700 mb-1">
+                      Isi PCS / Dus <span class="text-slate-400 font-normal">(opsional)</span>
+                    </label>
+                    <input
+                      type="number"
+                      id="input-pcs-per-dus"
+                      min="1"
+                      oninput="updateEstimasiPcs()"
+                      placeholder="Kosongkan jika tidak tahu"
+                      class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+                    />
+                  </div>
+                </div>
+
+                <p class="text-[11px] text-slate-500">
+                  Kolom isi boleh dikosongkan jika belum tahu, lalu dilengkapi saat barang datang.
+                </p>
+              </div>
+
+              <!-- MODE KARUNG -->
+              <div id="fields-karung" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="input-jumlah-karung" class="block text-sm font-medium text-slate-700 mb-1">
+                    Jumlah Karung <span class="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="number"
+                    id="input-jumlah-karung"
+                    min="1"
+                    oninput="updateEstimasiPcs()"
+                    placeholder="Contoh: 2"
+                    class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
+                  />
+                </div>
+                <div>
+                  <label for="input-kg-karung" class="block text-sm font-medium text-slate-700 mb-1">
+                    Isi per Karung (kg) <span class="text-slate-400 font-normal text-xs">(opsional)</span>
+                  </label>
+                  <input
+                    type="number"
+                    id="input-kg-karung"
+                    min="0.1"
+                    step="any"
+                    oninput="updateEstimasiPcs()"
+                    placeholder="Contoh: 25"
+                    class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
+                  />
+                </div>
+              </div>
+
+              <!-- Kotak Estimasi Total -->
+              <div id="estimasi-box" class="bg-blue-50 border border-blue-200 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+                <span class="text-xs font-medium text-blue-800">Total Estimasi:</span>
+                <span id="estimasi-text" class="text-sm font-bold text-blue-900 text-right">0 pcs</span>
+              </div>
+
+              <!-- Tujuan Pengiriman -->
+              <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1.5">
+                  Tujuan Pengiriman <span class="text-red-500">*</span>
+                </label>
+                <div class="grid grid-cols-2 gap-2.5">
+                  <label class="relative cursor-pointer">
+                    <input type="radio" name="tujuan" value="Gudang" checked class="peer sr-only" />
+                    <div class="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-medium text-slate-600 peer-checked:border-slate-900 peer-checked:bg-slate-900 peer-checked:text-white transition">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 10l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2V10z"/>
+                      </svg>
+                      <span>Gudang</span>
+                    </div>
+                  </label>
+                  <label class="relative cursor-pointer">
+                    <input type="radio" name="tujuan" value="Toko" class="peer sr-only" />
+                    <div class="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-medium text-slate-600 peer-checked:border-slate-900 peer-checked:bg-slate-900 peer-checked:text-white transition">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+                      </svg>
+                      <span>Toko</span>
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Catatan Opsional -->
+              <div>
+                <label for="input-catatan" class="block text-sm font-medium text-slate-700 mb-1">
+                  Keterangan / Catatan <span class="text-slate-400 font-normal">(opsional)</span>
+                </label>
+                <textarea
+                  id="input-catatan"
+                  rows="2"
+                  placeholder="Contoh: Merk harus galvanis, stok menipis..."
+                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition resize-none"
+                ></textarea>
+              </div>
+
+              <!-- Tombol Tambah ke Daftar -->
+              <button
+                type="submit"
+                class="w-full bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-semibold text-sm py-2.5 px-4 rounded-xl transition flex items-center justify-center gap-2"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                </svg>
+                Tambah ke Daftar
+              </button>
+            </form>
+          </div>
+
+          <!-- Kolom Daftar Sementara & Tombol Proses -->
+          <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 flex flex-col">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-base font-semibold text-slate-800 flex items-center gap-2">
+                <svg class="w-5 h-5 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                </svg>
+                Daftar Sementara
+                <span id="draft-count-badge" class="text-xs font-semibold bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full">0 item</span>
+              </h3>
+              <button
+                id="btn-clear-draft"
+                onclick="clearDraft()"
+                class="hidden text-xs font-medium text-red-600 hover:text-red-700 hover:underline"
+              >
+                Kosongkan
+              </button>
+            </div>
+
+            <div id="draft-list" class="flex-1 min-h-[220px] flex flex-col"></div>
+
+            <div class="pt-4 mt-4 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <p class="text-xs text-slate-500">
+                *Klik <strong>Proses Permintaan</strong> untuk mengirim daftar ke menu <strong>Permintaan</strong> beserta tanggal & waktu otomatis.
+              </p>
+              <button
+                onclick="handleProcessRequest()"
+                class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-semibold text-sm py-3 px-6 rounded-xl shadow-md shadow-blue-600/20 transition flex items-center justify-center gap-2 shrink-0"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                </svg>
+                Proses Permintaan
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================== -->
+      <!-- MENU 2: DAFTAR PERMINTAAN AKTIF                    -->
+      <!-- ================================================== -->
+      <section id="view-requests" class="hidden fade-in space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Daftar Permintaan</h2>
+            <p class="text-sm text-slate-500 mt-0.5">Permintaan barang yang sudah diproses dan sedang menunggu kedatangan.</p>
+          </div>
+          <button onclick="switchTab('form')" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-4 py-2 rounded-xl transition flex items-center justify-center gap-1.5 self-start sm:self-auto">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+            </svg>
+            Buat Permintaan Baru
+          </button>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col sm:flex-row gap-3">
+          <div class="relative flex-1">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+            <input
+              type="text"
+              id="req-search"
+              oninput="renderRequests()"
+              placeholder="Cari nama barang atau nomor permintaan..."
+              class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+          </div>
+          <select id="req-filter-tujuan" onchange="renderRequests()" class="rounded-xl border border-slate-300 px-3.5 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="Semua">Semua Tujuan</option>
+            <option value="Gudang">Gudang</option>
+            <option value="Toko">Toko</option>
+          </select>
+        </div>
+
+        <div id="requests-container" class="space-y-4"></div>
+      </section>
+
+      <!-- ================================================== -->
+      <!-- MENU 3: BARANG DATANG (CHECKLIST & VERIFIKASI)     -->
+      <!-- ================================================== -->
+      <section id="view-incoming" class="hidden fade-in space-y-6">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Barang Datang</h2>
+          <p class="text-sm text-slate-500 mt-0.5">Checklist kedatangan barang. Item yang isinya masih kosong punya tombol <strong>Lengkapi Isi</strong> agar mudah diperbarui.</p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col sm:flex-row gap-3">
+          <div class="relative flex-1">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+            <input
+              type="text"
+              id="inc-search"
+              oninput="renderIncoming()"
+              placeholder="Cari nama barang yang akan dicek..."
+              class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+          </div>
+          <select id="inc-filter-tujuan" onchange="renderIncoming()" class="rounded-xl border border-slate-300 px-3.5 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="Semua">Semua Tujuan</option>
+            <option value="Gudang">Gudang</option>
+            <option value="Toko">Toko</option>
+          </select>
+        </div>
+
+        <div id="incoming-container" class="space-y-4"></div>
+      </section>
+
+      <!-- ================================================== -->
+      <!-- MENU 4: RIWAYAT PEMESANAN & BARANG DATANG          -->
+      <!-- ================================================== -->
+      <section id="view-history" class="hidden fade-in space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Riwayat</h2>
+            <p class="text-sm text-slate-500 mt-0.5">Arsip lengkap pemesanan dan hasil verifikasi barang datang.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="shareFilteredHistoryToWhatsApp()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium px-4 py-2 rounded-xl transition flex items-center gap-1.5 shadow-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
+              </svg>
+              Kirim Rekap WA
+            </button>
+
+            <button type="button" onclick="openClearHistoryModal()" class="bg-white hover:bg-red-50 text-red-600 border border-red-200 text-sm font-medium px-4 py-2 rounded-xl transition flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+              </svg>
+              Hapus Riwayat
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" id="history-stats"></div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+          <div class="flex flex-col md:flex-row gap-3">
+            <div class="relative flex-1">
+              <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+              </svg>
+              <input
+                type="text"
+                id="hist-search"
+                oninput="renderHistory()"
+                placeholder="Cari nama barang atau nomor permintaan..."
+                class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
+            <div class="grid grid-cols-2 sm:flex gap-2.5">
+              <select id="hist-filter-status" onchange="renderHistory()" class="rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="Semua">Semua Status</option>
+                <option value="sesuai">Sesuai / Lengkap</option>
+                <option value="sebagian">Tidak Sesuai / Sebagian</option>
+                <option value="tidak_datang">Tidak Datang</option>
+              </select>
+              <select id="hist-filter-tujuan" onchange="renderHistory()" class="rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="Semua">Semua Tujuan</option>
+                <option value="Gudang">Gudang</option>
+                <option value="Toko">Toko</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-slate-200 space-y-3">
+            <!-- Baris Filter Cepat -->
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-xs font-semibold text-slate-400 mr-1">Filter Cepat:</span>
+                <button type="button" id="qdate-all" onclick="applyHistoryQuickDate('all')" class="hist-qdate px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white transition">Semua</button>
+                <button type="button" id="qdate-today" onclick="applyHistoryQuickDate('today')" class="hist-qdate hist-qdate-inactive px-3 py-1.5 rounded-lg text-xs font-semibold transition">Hari Ini</button>
+                <button type="button" id="qdate-7d" onclick="applyHistoryQuickDate('7d')" class="hist-qdate hist-qdate-inactive px-3 py-1.5 rounded-lg text-xs font-semibold transition">7 Hari</button>
+                <button type="button" id="qdate-month" onclick="applyHistoryQuickDate('month')" class="hist-qdate hist-qdate-inactive px-3 py-1.5 rounded-lg text-xs font-semibold transition">Bulan Ini</button>
+              </div>
+              <button type="button" onclick="resetHistoryFilters()" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 border border-slate-300 transition">
+                Reset Filter
+              </button>
+            </div>
+
+            <!-- Baris Rentang Tanggal Rapi (Grid) -->
+            <div class="hist-date-box grid grid-cols-1 sm:grid-cols-3 gap-2.5 bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <div class="flex flex-col gap-1">
+                <label for="hist-date-basis" class="text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Berdasarkan</label>
+                <select id="hist-date-basis" onchange="renderHistory()" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                  <option value="terima">Tgl Terima</option>
+                  <option value="pesan">Tgl Pesan</option>
+                </select>
+              </div>
+              <div class="flex flex-col gap-1">
+                <label for="hist-date-from" class="text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Dari Tanggal</label>
+                <input type="date" id="hist-date-from" onchange="onManualDateChange()" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              </div>
+              <div class="flex flex-col gap-1">
+                <label for="hist-date-to" class="text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Sampai Tanggal</label>
+                <input type="date" id="hist-date-to" onchange="onManualDateChange()" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div id="history-container" class="overflow-x-auto"></div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ================= BOTTOM NAV MOBILE ================= -->
+  <nav id="mobile-nav" class="md:hidden fixed bottom-0 inset-x-0 bg-slate-900 border-t border-slate-800 z-30 flex items-center justify-around px-1 py-1.5 shadow-[0_-4px_12px_rgba(0,0,0,0.05)]"></nav>
+
+  <!-- ================= MODAL RINCIAN RIWAYAT ================= -->
+  <div id="history-detail-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) closeHistoryDetailModal()">
+    <div class="bg-white border border-slate-200 rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden fade-in">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Rincian Riwayat Barang</h3>
+          <p id="hd-subtitle" class="text-xs font-mono text-slate-500 mt-0.5">-</p>
+        </div>
+        <button type="button" onclick="closeHistoryDetailModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div id="hd-body" class="p-5 space-y-4 max-h-[75vh] overflow-y-auto"></div>
+      <div class="px-5 py-3.5 border-t border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
+        <button type="button" id="hd-wa-btn" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
+          </svg>
+          Kirim ke WA
+        </button>
+        <button type="button" onclick="closeHistoryDetailModal()" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs sm:text-sm font-medium px-4 py-2 rounded-xl transition">
+          Tutup
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL UPDATE APLIKASI ================= -->
+  <div id="update-app-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) closeUpdateAppModal()">
+    <div class="bg-white border border-slate-200 rounded-2xl max-w-md w-full shadow-2xl overflow-hidden fade-in">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Update Aplikasi</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Upload file .html terbaru tanpa menghapus data riwayat.</p>
+        </div>
+        <button type="button" onclick="closeUpdateAppModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div class="border-2 border-dashed border-slate-300 rounded-xl p-5 text-center bg-slate-50/70">
+          <svg class="w-8 h-8 text-blue-600 mx-auto mb-2" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+          </svg>
+          <p class="text-sm font-semibold text-slate-800">Pilih File HTML Versi Baru</p>
+          <p class="text-[11px] text-slate-500 mt-0.5 mb-3">Contoh: FORM BARANG-V1-2.html</p>
+          <label class="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-4 py-2 rounded-xl cursor-pointer transition">
+            <span>Pilih File .html</span>
+            <input type="file" id="update-html-input" accept=".html,.htm,text/html" onchange="handleAppUpdateFile(event)" class="hidden" />
+          </label>
+        </div>
+
+        <div id="update-app-status" class="hidden p-3.5 rounded-xl border text-xs space-y-2">
+          <p id="update-app-status-text" class="font-semibold"></p>
+          <button
+            type="button"
+            id="btn-refresh-new-app"
+            onclick="applyAppUpdateAndRefresh()"
+            class="hidden w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl transition flex items-center justify-center gap-2 shadow-sm"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+            </svg>
+            Pasang & Refresh Versi Baru
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between text-[11px] text-slate-500 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
+          <span>Profil Layar:</span>
+          <span id="device-profile-badge" class="font-semibold text-slate-700">--</span>
+        </div>
+        <p class="text-[11px] text-slate-500 leading-relaxed">
+          *Semua data <strong>Draft</strong>, <strong>Permintaan</strong>, dan <strong>Riwayat</strong> tetap aman di localStorage. Update memakai <strong>staging + replace atomik</strong> agar tidak menumpuk HTML.
+        </p>
+      </div>
+      <div class="px-5 py-3 border-t border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
+        <button type="button" onclick="clearSavedAppUpdate()" class="text-[11px] font-medium text-red-600 hover:underline">
+          Hapus cache update
+        </button>
+        <button type="button" onclick="closeUpdateAppModal()" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-medium px-4 py-2 rounded-xl transition">
+          Tutup
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TOAST NOTIFICATION ================= -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+
+  <!-- ================= MODAL KONFIRMASI KUSTOM ================= -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl fade-in">
+      <h3 id="modal-title" class="text-lg font-bold text-slate-900">Konfirmasi</h3>
+      <p id="modal-desc" class="text-sm text-slate-600 mt-2">Apakah Anda yakin ingin melanjutkan?</p>
+      <div class="mt-6 flex justify-end gap-2.5">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 transition">
+          Batal
+        </button>
+        <button id="modal-confirm-btn" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-red-600 hover:bg-red-700 transition">
+          Ya, Lanjutkan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= JAVASCRIPT LOGIC ================= -->
+  <script>
+    const STORAGE_KEYS = {
+      draft: 'logistok_draft_v4_3',
+      requests: 'logistok_requests_v4_3',
+      history: 'logistok_history_v4_3',
+    };
+
+    let currentTab = 'form';
+    let draftItems = [];
+    let requests = [];
+    let historyItems = [];
+    let modalCallback = null;
+    // Track ID item di Barang Datang yang sedang membuka panel editor isi
+    const openSpecEditors = new Set();
+
+    function getDefaultActualSpec(item) {
+      const dusMode = item.dusMode || 'pak_pcs';
+      const targetQty = getTargetQtyForIncoming(item);
+      if (item.satuan === 'karung') {
+        const kgPerKarung = item.kgPerKarung && item.kgPerKarung > 0 ? Number(item.kgPerKarung) : null;
+        const jmlKarung = Number(item.jumlahSatuan) || 0;
+        return {
+          satuan: 'karung',
+          dusMode: null,
+          jumlahSatuan: jmlKarung,
+          kgPerKarung,
+          isiPerPak: null,
+          pakPerDus: null,
+          pcsPerPak: null,
+          pcsPerDus: null,
+        };
+      }
+      if (item.satuan === 'pcs') {
+        return {
+          satuan: 'pcs',
+          dusMode: null,
+          jumlahSatuan: targetQty,
+          isiPerPak: null,
+          pakPerDus: null,
+          pcsPerPak: null,
+          pcsPerDus: null,
+        };
+      }
+      if (item.satuan === 'pak') {
+        const isi = item.isiPerPak && item.isiPerPak > 0 ? Number(item.isiPerPak) : null;
+        const jmlPak = isi ? Math.floor(targetQty / isi) : Number(item.jumlahSatuan) || 0;
+        return {
+          satuan: 'pak',
+          dusMode: null,
+          jumlahSatuan: jmlPak,
+          isiPerPak: isi,
+          pakPerDus: null,
+          pcsPerPak: null,
+          pcsPerDus: null,
+        };
+      }
+      if (dusMode === 'direct_pcs') {
+        const pcsPerDus = item.pcsPerDus && item.pcsPerDus > 0 ? Number(item.pcsPerDus) : null;
+        const jmlDus = pcsPerDus ? Math.floor(targetQty / pcsPerDus) : Number(item.jumlahSatuan) || 0;
+        return {
+          satuan: 'dus',
+          dusMode: 'direct_pcs',
+          jumlahSatuan: jmlDus,
+          isiPerPak: null,
+          pakPerDus: null,
+          pcsPerPak: null,
+          pcsPerDus,
+        };
+      }
+      const pakPerDus = item.pakPerDus && item.pakPerDus > 0 ? Number(item.pakPerDus) : null;
+      const pcsPerPak = item.pcsPerPak && item.pcsPerPak > 0 ? Number(item.pcsPerPak) : null;
+      let jmlDus = Number(item.jumlahSatuan) || 0;
+      if (pakPerDus && pcsPerPak) {
+        jmlDus = Math.floor(targetQty / (pakPerDus * pcsPerPak));
+      } else if (pakPerDus) {
+        jmlDus = Math.floor(targetQty / pakPerDus);
+      }
+      return {
+        satuan: 'dus',
+        dusMode: 'pak_pcs',
+        jumlahSatuan: jmlDus,
+        isiPerPak: null,
+        pakPerDus,
+        pcsPerPak,
+        pcsPerDus: null,
+      };
+    }
+
+    function ensureActualSpec(item) {
+      if (!item.cekActual) {
+        item.cekActual = getDefaultActualSpec(item);
+      }
+      return item.cekActual;
+    }
+
+    function computeActualMetrics(item) {
+      const actual = ensureActualSpec(item);
+      if (item.satuan === 'karung') {
+        const kActual = computeKarungTotals(actual);
+        const kTarget = computeKarungTotals(item);
+        const unit = (kActual.hasKgInfo && kTarget.hasKgInfo) ? 'kg' : 'karung';
+        const targetQty = kTarget.hasKgInfo ? kTarget.totalKg : (Number(item.jumlahSatuan) || 0);
+        const actualQty = kActual.hasKgInfo ? kActual.totalKg : (Number(actual.jumlahSatuan) || 0);
+        return {
+          unit,
+          targetQty,
+          actualQty,
+          diff: actualQty - targetQty,
+          summaryText: formatQuantityDetail(actual, 'plain'),
+          actualObj: actual,
+        };
+      }
+      const calcActual = computeTotals(actual);
+      const calcTarget = computeTotals(item);
+
+      if (calcActual.hasPcsInfo && calcTarget.hasPcsInfo) {
+        return {
+          unit: 'pcs',
+          targetQty: calcTarget.totalPcs,
+          actualQty: calcActual.totalPcs,
+          diff: calcActual.totalPcs - calcTarget.totalPcs,
+          summaryText: formatQuantityDetail(actual, 'plain'),
+          actualObj: actual,
+        };
+      }
+      if (
+        item.satuan === 'dus' &&
+        (item.dusMode || 'pak_pcs') === 'pak_pcs' &&
+        (actual.dusMode || 'pak_pcs') === 'pak_pcs' &&
+        calcActual.hasPakInfo &&
+        calcTarget.hasPakInfo
+      ) {
+        return {
+          unit: 'pak',
+          targetQty: calcTarget.totalPak,
+          actualQty: calcActual.totalPak,
+          diff: calcActual.totalPak - calcTarget.totalPak,
+          summaryText: formatQuantityDetail(actual, 'plain'),
+          actualObj: actual,
+        };
+      }
+      const unit = getUnitForIncoming(item);
+      const targetQty = getTargetQtyForIncoming(item);
+      const actualQty = Number(actual.jumlahSatuan) || 0;
+      return {
+        unit,
+        targetQty,
+        actualQty,
+        diff: actualQty - targetQty,
+        summaryText: formatQuantityDetail(actual, 'plain'),
+        actualObj: actual,
+      };
+    }
+
+    function getSatuanLabel(satuan) {
+      if (satuan === 'karung') return 'karung';
+      if (satuan === 'dus') return 'dus';
+      if (satuan === 'pak') return 'pak';
+      return 'pcs';
+    }
+
+    function computeTotals(item) {
+      const jumlah = Number(item.jumlahSatuan) || 0;
+      if (item.satuan === 'pcs') {
+        return {
+          totalPak: null,
+          totalPcs: jumlah,
+          hasPakInfo: false,
+          hasPcsInfo: true,
+          isIncomplete: false,
+        };
+      }
+      if (item.satuan === 'pak') {
+        const isiPcs = item.isiPerPak && item.isiPerPak > 0 ? Number(item.isiPerPak) : null;
+        return {
+          totalPak: jumlah,
+          totalPcs: isiPcs ? jumlah * isiPcs : null,
+          hasPakInfo: true,
+          hasPcsInfo: Boolean(isiPcs),
+          isIncomplete: !isiPcs,
+        };
+      }
+      // dus
+      const dusMode = item.dusMode || 'pak_pcs';
+      if (dusMode === 'direct_pcs') {
+        const pcsPerDus = item.pcsPerDus && item.pcsPerDus > 0 ? Number(item.pcsPerDus) : null;
+        return {
+          totalPak: null,
+          totalPcs: pcsPerDus ? jumlah * pcsPerDus : null,
+          hasPakInfo: false,
+          hasPcsInfo: Boolean(pcsPerDus),
+          isIncomplete: !pcsPerDus,
+        };
+      }
+      // pak_pcs (bertingkat)
+      const pakPerDus = item.pakPerDus && item.pakPerDus > 0 ? Number(item.pakPerDus) : null;
+      const pcsPerPak = item.pcsPerPak && item.pcsPerPak > 0 ? Number(item.pcsPerPak) : null;
+      const totalPak = pakPerDus ? jumlah * pakPerDus : null;
+      const totalPcs = totalPak && pcsPerPak ? totalPak * pcsPerPak : null;
+      return {
+        totalPak,
+        totalPcs,
+        hasPakInfo: Boolean(totalPak),
+        hasPcsInfo: Boolean(totalPcs),
+        isIncomplete: !totalPcs,
+      };
+    }
+
+    function computeKarungTotals(item) {
+      const jumlah = Number(item.jumlahSatuan) || 0;
+      const kgPerKarung = item.kgPerKarung && Number(item.kgPerKarung) > 0 ? Number(item.kgPerKarung) : null;
+      return {
+        jumlahKarung: jumlah,
+        kgPerKarung,
+        totalKg: kgPerKarung ? jumlah * kgPerKarung : null,
+        hasKgInfo: Boolean(kgPerKarung),
+        isIncomplete: !kgPerKarung,
+      };
+    }
+
+    function formatQuantityDetail(item, mode = 'plain') {
+      const jml = formatNumber(item.jumlahSatuan);
+      const calc = computeTotals(item);
+
+      if (item.satuan === 'karung') {
+        const kCalc = computeKarungTotals(item);
+        if (kCalc.hasKgInfo) {
+          const totalKg = formatNumber(kCalc.totalKg);
+          const kgPer = formatNumber(kCalc.kgPerKarung);
+          if (mode === 'html-blue') {
+            return `<strong class="text-slate-900">${jml} karung</strong> (${kgPer} kg/karung) = <strong class="text-blue-700">${totalKg} kg</strong>`;
+          }
+          if (mode === 'html-dark') {
+            return `${jml} karung (× ${kgPer} kg) = <strong class="text-slate-900">${totalKg} kg</strong>`;
+          }
+          return `${jml} karung (${kgPer} kg/karung) = ${totalKg} kg`;
+        }
+        if (mode === 'html-blue') {
+          return `<strong class="text-blue-700">${jml} karung</strong> <span class="text-amber-700">(kg/karung belum diisi)</span>`;
+        }
+        if (mode === 'html-dark') {
+          return `<strong class="text-slate-900">${jml} karung</strong> <span class="text-amber-700">(kg/karung belum diisi)</span>`;
+        }
+        return `${jml} karung (kg/karung belum diisi)`;
+      }
+
+      if (item.satuan === 'pcs') {
+        if (mode === 'html-blue') return `<strong class="text-blue-700">${jml} pcs</strong>`;
+        if (mode === 'html-dark') return `<strong class="text-slate-900">${jml} pcs</strong>`;
+        return `${jml} pcs`;
+      }
+
+      if (item.satuan === 'pak') {
+        if (calc.hasPcsInfo) {
+          const total = formatNumber(calc.totalPcs);
+          if (mode === 'html-blue') {
+            return `<strong class="text-slate-900">${jml} pak</strong> (${formatNumber(item.isiPerPak)} pcs/pak) = <strong class="text-blue-700">${total} pcs</strong>`;
+          }
+          if (mode === 'html-dark') {
+            return `${jml} pak (× ${formatNumber(item.isiPerPak)} pcs) = <strong class="text-slate-900">${total} pcs</strong>`;
+          }
+          return `${jml} pak (${formatNumber(item.isiPerPak)} pcs/pak) = ${total} pcs`;
+        }
+        if (mode === 'html-blue') {
+          return `<strong class="text-blue-700">${jml} pak</strong> <span class="text-amber-700">(isi/pak belum diisi)</span>`;
+        }
+        if (mode === 'html-dark') {
+          return `<strong class="text-slate-900">${jml} pak</strong> <span class="text-amber-700">(isi/pak belum diisi)</span>`;
+        }
+        return `${jml} pak (isi/pak belum diisi)`;
+      }
+
+      // dus
+      const dusMode = item.dusMode || 'pak_pcs';
+      if (dusMode === 'direct_pcs') {
+        if (calc.hasPcsInfo) {
+          const total = formatNumber(calc.totalPcs);
+          const spec = `${formatNumber(item.pcsPerDus)} pcs/dus`;
+          if (mode === 'html-blue') {
+            return `<strong class="text-slate-900">${jml} dus</strong> (${spec}) = <strong class="text-blue-700">${total} pcs</strong>`;
+          }
+          if (mode === 'html-dark') {
+            return `${jml} dus (${spec}) = <strong class="text-slate-900">${total} pcs</strong>`;
+          }
+          return `${jml} dus (${spec}) = ${total} pcs`;
+        }
+        if (mode === 'html-blue') {
+          return `<strong class="text-blue-700">${jml} dus</strong> <span class="text-amber-700">(pcs/dus belum diisi)</span>`;
+        }
+        if (mode === 'html-dark') {
+          return `<strong class="text-slate-900">${jml} dus</strong> <span class="text-amber-700">(pcs/dus belum diisi)</span>`;
+        }
+        return `${jml} dus (pcs/dus belum diisi)`;
+      }
+
+      const parts = [];
+      if (item.pakPerDus && item.pakPerDus > 0) parts.push(`${formatNumber(item.pakPerDus)} pak/dus`);
+      if (item.pcsPerPak && item.pcsPerPak > 0) parts.push(`${formatNumber(item.pcsPerPak)} pcs/pak`);
+      const specText = parts.length > 0 ? ` (${parts.join(', ')})` : '';
+
+      if (calc.hasPcsInfo) {
+        const total = formatNumber(calc.totalPcs);
+        const pakInfo = calc.hasPakInfo ? ` = ${formatNumber(calc.totalPak)} pak` : '';
+        if (mode === 'html-blue') {
+          return `<strong class="text-slate-900">${jml} dus</strong>${specText}${pakInfo} = <strong class="text-blue-700">${total} pcs</strong>`;
+        }
+        if (mode === 'html-dark') {
+          return `${jml} dus${specText} = <strong class="text-slate-900">${total} pcs</strong>`;
+        }
+        return `${jml} dus${specText}${pakInfo} = ${total} pcs`;
+      }
+
+      if (calc.hasPakInfo) {
+        const totalPak = formatNumber(calc.totalPak);
+        if (mode === 'html-blue') {
+          return `<strong class="text-slate-900">${jml} dus</strong>${specText} = <strong class="text-blue-700">${totalPak} pak</strong> <span class="text-amber-700">(pcs/pak belum diisi)</span>`;
+        }
+        if (mode === 'html-dark') {
+          return `${jml} dus${specText} = <strong class="text-slate-900">${totalPak} pak</strong> <span class="text-amber-700">(pcs/pak belum diisi)</span>`;
+        }
+        return `${jml} dus${specText} = ${totalPak} pak (pcs/pak belum diisi)`;
+      }
+
+      if (mode === 'html-blue') {
+        return `<strong class="text-blue-700">${jml} dus</strong> <span class="text-amber-700">(isi pak & pcs belum diisi)</span>`;
+      }
+      if (mode === 'html-dark') {
+        return `<strong class="text-slate-900">${jml} dus</strong> <span class="text-amber-700">(isi pak & pcs belum diisi)</span>`;
+      }
+      return `${jml} dus (isi pak & pcs belum diisi)`;
+    }
+
+    function getUnitForIncoming(item) {
+      if (item.satuan === 'karung') {
+        const kCalc = computeKarungTotals(item);
+        return kCalc.hasKgInfo ? 'kg' : 'karung';
+      }
+      const calc = computeTotals(item);
+      if (calc.hasPcsInfo) return 'pcs';
+      if (item.satuan === 'dus' && (item.dusMode || 'pak_pcs') === 'pak_pcs' && calc.hasPakInfo) return 'pak';
+      return getSatuanLabel(item.satuan);
+    }
+
+    function getTargetQtyForIncoming(item) {
+      if (item.satuan === 'karung') {
+        const kCalc = computeKarungTotals(item);
+        return kCalc.hasKgInfo ? kCalc.totalKg : (Number(item.jumlahSatuan) || 0);
+      }
+      const calc = computeTotals(item);
+      if (calc.hasPcsInfo) return calc.totalPcs;
+      if (item.satuan === 'dus' && (item.dusMode || 'pak_pcs') === 'pak_pcs' && calc.hasPakInfo) return calc.totalPak;
+      return Number(item.jumlahSatuan) || 0;
+    }
+
+    function formatDateTimeID(dateObj = new Date()) {
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      const d = dateObj.getDate().toString().padStart(2, '0');
+      const m = months[dateObj.getMonth()];
+      const y = dateObj.getFullYear();
+      const hh = dateObj.getHours().toString().padStart(2, '0');
+      const mm = dateObj.getMinutes().toString().padStart(2, '0');
+      return `${d} ${m} ${y}, ${hh}:${mm}`;
+    }
+
+    function generateRequestNumber() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).toString().padStart(2, '0');
+      const prefix = `REQ-${y}${m}${d}`;
+      const allIds = [
+        ...requests.map(r => r.noPermintaan),
+        ...historyItems.map(h => h.noPermintaan),
+      ];
+      const uniqueToday = new Set(allIds.filter(id => id && id.startsWith(prefix)));
+      const seq = String(uniqueToday.size + 1).padStart(3, '0');
+      return `${prefix}-${seq}`;
+    }
+
+    function formatNumber(num) {
+      return new Intl.NumberFormat('id-ID').format(num);
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getSeedData() {
+      const now = new Date();
+      const earlier = new Date(now.getTime() - 1000 * 60 * 120);
+      const yesterday = new Date(now.getTime() - 1000 * 60 * 60 * 24);
+      const yesterdayArrive = new Date(now.getTime() - 1000 * 60 * 60 * 18);
+
+      const sampleRequests = [
+        {
+          id: 'item-demo-1',
+          noPermintaan: 'REQ-20261222-001',
+          tanggalPesan: formatDateTimeID(earlier),
+          namaBarang: 'Baut Baja M10 x 40mm',
+          satuan: 'pak',
+          jumlahSatuan: 5,
+          isiPerPak: 100,
+          dusMode: null,
+          pakPerDus: null,
+          pcsPerPak: null,
+          pcsPerDus: null,
+          totalPcs: 500,
+          tujuan: 'Gudang',
+          catatan: 'Stok rak A2 menipis, prioritas.',
+          cekStatus: 'sesuai',
+          cekJumlahDatang: 500,
+          cekCatatan: '',
+        },
+        {
+          id: 'item-demo-2',
+          noPermintaan: 'REQ-20261222-001',
+          tanggalPesan: formatDateTimeID(earlier),
+          namaBarang: 'Ring Plat Stainless M10',
+          satuan: 'dus',
+          jumlahSatuan: 2,
+          isiPerPak: null,
+          dusMode: 'pak_pcs',
+          pakPerDus: null,
+          pcsPerPak: null,
+          pcsPerDus: null,
+          totalPcs: null,
+          tujuan: 'Gudang',
+          catatan: 'Isi dus & pak belum tahu, lengkapi saat datang.',
+          cekStatus: 'sesuai',
+          cekJumlahDatang: 2,
+          cekCatatan: '',
+        },
+        {
+          id: 'item-demo-3',
+          noPermintaan: 'REQ-20261222-002',
+          tanggalPesan: formatDateTimeID(now),
+          namaBarang: 'Baut Roofing 12x50 (Dus Curah)',
+          satuan: 'dus',
+          jumlahSatuan: 1,
+          isiPerPak: null,
+          dusMode: 'direct_pcs',
+          pakPerDus: null,
+          pcsPerPak: null,
+          pcsPerDus: 500,
+          totalPcs: 500,
+          tujuan: 'Toko',
+          catatan: '1 dus langsung isi pcs.',
+          cekStatus: 'sesuai',
+          cekJumlahDatang: 500,
+          cekCatatan: '',
+        },
+      ];
+
+      const sampleHistory = [
+        {
+          id: 'hist-demo-1',
+          noPermintaan: 'REQ-20261221-001',
+          namaBarang: 'Mur Hexagonal M10',
+          satuan: 'pak',
+          jumlahSatuan: 3,
+          isiPerPak: 100,
+          dusMode: null,
+          pakPerDus: null,
+          pcsPerPak: null,
+          pcsPerDus: null,
+          totalDimintaPcs: 300,
+          jumlahDatangPcs: 300,
+          selisihPcs: 0,
+          unitLabel: 'pcs',
+          tujuan: 'Gudang',
+          status: 'sesuai',
+          tanggalPesan: formatDateTimeID(yesterday),
+          tanggalTerima: formatDateTimeID(yesterdayArrive),
+          catatanPesan: 'Merk standar galvanis',
+          catatanTerima: 'Barang lengkap dan kondisi bagus.',
+        },
+        {
+          id: 'hist-demo-2',
+          noPermintaan: 'REQ-20261221-002',
+          namaBarang: 'Paku Beton Putih 5cm',
+          satuan: 'dus',
+          jumlahSatuan: 2,
+          isiPerPak: null,
+          dusMode: 'pak_pcs',
+          pakPerDus: 5,
+          pcsPerPak: 50,
+          pcsPerDus: null,
+          totalDimintaPcs: 500,
+          jumlahDatangPcs: 200,
+          selisihPcs: -300,
+          unitLabel: 'pcs',
+          tujuan: 'Toko',
+          status: 'sebagian',
+          tanggalPesan: formatDateTimeID(yesterday),
+          tanggalTerima: formatDateTimeID(yesterdayArrive),
+          catatanPesan: 'Kebutuhan display toko',
+          catatanTerima: 'Stok supplier sisa 200 pcs, sisa menyusul minggu depan.',
+        },
+      ];
+
+      return { sampleRequests, sampleHistory };
+    }
+
+    function loadData() {
+      try {
+        const d = localStorage.getItem(STORAGE_KEYS.draft);
+        const r = localStorage.getItem(STORAGE_KEYS.requests);
+        const h = localStorage.getItem(STORAGE_KEYS.history);
+
+        draftItems = d ? JSON.parse(d) : [];
+
+        if (r === null && h === null) {
+          const { sampleRequests, sampleHistory } = getSeedData();
+          requests = sampleRequests;
+          historyItems = sampleHistory;
+          saveData();
+        } else {
+          requests = r ? JSON.parse(r) : [];
+          historyItems = h ? JSON.parse(h) : [];
+        }
+      } catch (err) {
+        console.error('Gagal memuat localStorage:', err);
+        draftItems = [];
+        requests = [];
+        historyItems = [];
+      }
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.draft, JSON.stringify(draftItems));
+        localStorage.setItem(STORAGE_KEYS.requests, JSON.stringify(requests));
+        localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(historyItems));
+      } catch (err) {
+        console.error('Gagal menyimpan localStorage:', err);
+      }
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-600 text-white border-emerald-700',
+        warning: 'bg-amber-500 text-white border-amber-600',
+        error: 'bg-red-600 text-white border-red-700',
+        info: 'bg-slate-800 text-white border-slate-900',
+      };
+      const icons = {
+        success: '<path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>',
+        warning: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>',
+        error: '<path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>',
+        info: '<path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>',
+      };
+
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border text-sm font-medium fade-in ${colors[type] || colors.info}`;
+      toast.innerHTML = `
+        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">${icons[type] || icons.info}</svg>
+        <span class="flex-1">${escapeHtml(message)}</span>
+      `;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 3000);
+    }
+
+    function openConfirmModal(title, desc, confirmText, confirmBtnClass, callback) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-desc').textContent = desc;
+      const btn = document.getElementById('modal-confirm-btn');
+      btn.textContent = confirmText;
+      btn.className = `px-4 py-2 rounded-xl text-sm font-semibold text-white transition ${confirmBtnClass}`;
+      modalCallback = callback;
+      btn.onclick = () => {
+        if (typeof modalCallback === 'function') modalCallback();
+        closeConfirmModal();
+      };
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+      modalCallback = null;
+    }
+
+    function openResetDemoModal() {
+      openConfirmModal(
+        'Muat Ulang Data Contoh?',
+        'Tindakan ini akan mengembalikan daftar Permintaan dan Riwayat ke data contoh awal (baut, mur, ring, dll).',
+        'Ya, Muat Data Contoh',
+        'bg-blue-600 hover:bg-blue-700',
+        () => {
+          const { sampleRequests, sampleHistory } = getSeedData();
+          draftItems = [];
+          requests = sampleRequests;
+          historyItems = sampleHistory;
+          openSpecEditors.clear();
+          saveData();
+          renderAll();
+          showToast('Data contoh v4_3 berhasil dimuat ulang.', 'info');
+        }
+      );
+    }
+
+    function openClearHistoryModal() {
+      if (historyItems.length === 0) {
+        showToast('Riwayat sudah kosong.', 'info');
+        return;
+      }
+      openConfirmModal(
+        'Hapus Semua Riwayat?',
+        'Seluruh data riwayat pemesanan dan barang datang akan dihapus permanen dari perangkat ini.',
+        'Hapus Semua',
+        'bg-red-600 hover:bg-red-700',
+        () => {
+          historyItems = [];
+          saveData();
+          renderAll();
+          showToast('Semua riwayat berhasil dihapus.', 'success');
+        }
+      );
+    }
+
+    const NAV_ITEMS = [
+      {
+        id: 'form',
+        label: 'Permintaan Barang',
+        shortLabel: 'Form',
+        icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>',
+        badge: () => draftItems.length,
+        badgeColor: 'bg-blue-500 text-white',
+      },
+      {
+        id: 'requests',
+        label: 'Permintaan',
+        shortLabel: 'Permintaan',
+        icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>',
+        badge: () => requests.length,
+        badgeColor: 'bg-amber-500 text-white',
+      },
+      {
+        id: 'incoming',
+        label: 'Barang Datang',
+        shortLabel: 'Datang',
+        icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>',
+        badge: () => requests.length,
+        badgeColor: 'bg-emerald-500 text-white',
+      },
+      {
+        id: 'history',
+        label: 'Riwayat',
+        shortLabel: 'Riwayat',
+        icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>',
+        badge: () => historyItems.length,
+        badgeColor: 'bg-slate-600 text-slate-100',
+      },
+    ];
+
+    function renderNav() {
+      const desktopNav = document.getElementById('desktop-nav');
+      const mobileNav = document.getElementById('mobile-nav');
+
+      desktopNav.innerHTML = NAV_ITEMS.map(item => {
+        const active = currentTab === item.id;
+        const count = item.badge();
+        return `
+          <button onclick="switchTab('${item.id}')" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition ${
+            active
+              ? 'bg-blue-600 text-white shadow-md shadow-blue-900/40'
+              : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+          }">
+            <span class="flex items-center gap-3 truncate">
+              <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">${item.icon}</svg>
+              <span class="truncate">${item.label}</span>
+            </span>
+            ${count > 0 ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${active ? 'bg-white/20 text-white' : item.badgeColor}">${count}</span>` : ''}
+          </button>
+        `;
+      }).join('');
+
+      mobileNav.innerHTML = NAV_ITEMS.map(item => {
+        const active = currentTab === item.id;
+        const count = item.badge();
+        return `
+          <button onclick="switchTab('${item.id}')" class="relative flex flex-col items-center justify-center flex-1 py-1 px-1 rounded-xl transition ${
+            active ? 'text-blue-600' : 'text-slate-500 hover:text-slate-800'
+          }">
+            <div class="relative">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="${active ? '2.3' : '1.9'}" viewBox="0 0 24 24">${item.icon}</svg>
+              ${count > 0 ? `<span class="absolute -top-1.5 -right-2.5 text-[10px] font-bold min-w-[16px] h-4 px-1 flex items-center justify-center rounded-full ${item.badgeColor}">${count}</span>` : ''}
+            </div>
+            <span class="text-[10px] font-semibold mt-0.5 truncate">${item.shortLabel}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function switchTab(tabId) {
+      currentTab = tabId;
+      ['form', 'requests', 'incoming', 'history'].forEach(id => {
+        const el = document.getElementById(`view-${id}`);
+        if (id === tabId) el.classList.remove('hidden');
+        else el.classList.add('hidden');
+      });
+      renderNav();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleSatuanFields() {
+      const satuan = document.querySelector('input[name="satuan"]:checked').value;
+      document.getElementById('fields-pcs').classList.toggle('hidden', satuan !== 'pcs');
+      document.getElementById('fields-pak').classList.toggle('hidden', satuan !== 'pak');
+      document.getElementById('fields-dus').classList.toggle('hidden', satuan !== 'dus');
+      document.getElementById('fields-karung').classList.toggle('hidden', satuan !== 'karung');
+      updateEstimasiPcs();
+    }
+
+    function toggleDusModeFields() {
+      const mode = document.querySelector('input[name="dus_mode"]:checked').value;
+      document.getElementById('dus-sub-pak-pcs').classList.toggle('hidden', mode !== 'pak_pcs');
+      document.getElementById('dus-sub-direct-pcs').classList.toggle('hidden', mode !== 'direct_pcs');
+      updateEstimasiPcs();
+    }
+
+    function parseOptionalPositiveInt(id) {
+      const raw = document.getElementById(id).value.trim();
+      if (raw === '') return { isEmpty: true, value: null };
+      const num = parseInt(raw, 10);
+      return { isEmpty: false, value: Number.isNaN(num) ? 0 : num };
+    }
+
+    function readFormValues() {
+      const namaBarang = document.getElementById('input-nama').value.trim();
+      const satuan = document.querySelector('input[name="satuan"]:checked').value;
+      const tujuan = document.querySelector('input[name="tujuan"]:checked').value;
+      const catatan = document.getElementById('input-catatan').value.trim();
+
+      let jumlahSatuan = 0;
+      let isiPerPak = null;
+      let isiRaw = '';
+      let dusMode = 'pak_pcs';
+      let pakPerDus = null;
+      let pcsPerPak = null;
+      let pcsPerDus = null;
+      let pakPerDusRaw = '';
+      let pcsPerPakRaw = '';
+      let pcsPerDusRaw = '';
+
+      if (satuan === 'pcs') {
+        jumlahSatuan = parseInt(document.getElementById('input-jumlah-pcs').value, 10) || 0;
+      } else if (satuan === 'pak') {
+        jumlahSatuan = parseInt(document.getElementById('input-jumlah-pak').value, 10) || 0;
+        const isi = parseOptionalPositiveInt('input-isi-pak');
+        isiRaw = document.getElementById('input-isi-pak').value.trim();
+        isiPerPak = isi.value;
+      } else {
+        dusMode = document.querySelector('input[name="dus_mode"]:checked').value;
+        if (dusMode === 'direct_pcs') {
+          jumlahSatuan = parseInt(document.getElementById('input-jumlah-dus-direct').value, 10) || 0;
+          const pcsD = parseOptionalPositiveInt('input-pcs-per-dus');
+          pcsPerDusRaw = document.getElementById('input-pcs-per-dus').value.trim();
+          pcsPerDus = pcsD.value;
+        } else {
+          jumlahSatuan = parseInt(document.getElementById('input-jumlah-dus').value, 10) || 0;
+          const pakD = parseOptionalPositiveInt('input-pak-per-dus');
+          const pcsP = parseOptionalPositiveInt('input-pcs-per-pak-dus');
+          pakPerDusRaw = document.getElementById('input-pak-per-dus').value.trim();
+          pcsPerPakRaw = document.getElementById('input-pcs-per-pak-dus').value.trim();
+          pakPerDus = pakD.value;
+          pcsPerPak = pcsP.value;
+        }
+      }
+
+      let kgPerKarung = null;
+      let kgKarungRaw = '';
+      if (satuan === 'karung') {
+        jumlahSatuan = parseInt(document.getElementById('input-jumlah-karung').value, 10) || 0;
+        kgKarungRaw = document.getElementById('input-kg-karung').value.trim();
+        const parsedKg = kgKarungRaw === '' ? null : parseFloat(kgKarungRaw);
+        kgPerKarung = parsedKg !== null && !Number.isNaN(parsedKg) ? parsedKg : 0;
+      }
+
+      return {
+        namaBarang,
+        satuan,
+        jumlahSatuan,
+        isiPerPak,
+        isiRaw,
+        dusMode,
+        pakPerDus,
+        pcsPerPak,
+        pcsPerDus,
+        pakPerDusRaw,
+        pcsPerPakRaw,
+        pcsPerDusRaw,
+        kgPerKarung,
+        kgKarungRaw,
+        tujuan,
+        catatan,
+      };
+    }
+
+    function updateEstimasiPcs() {
+      const vals = readFormValues();
+      const el = document.getElementById('estimasi-text');
+
+      if (vals.satuan === 'karung') {
+        if (vals.jumlahSatuan > 0 && vals.kgPerKarung && vals.kgPerKarung > 0) {
+          el.textContent = `${formatNumber(vals.jumlahSatuan)} karung × ${formatNumber(vals.kgPerKarung)} kg = ${formatNumber(vals.jumlahSatuan * vals.kgPerKarung)} kg`;
+        } else if (vals.jumlahSatuan > 0) {
+          el.textContent = `${formatNumber(vals.jumlahSatuan)} karung (kg/karung opsional)`;
+        } else {
+          el.textContent = '0 karung';
+        }
+        return;
+      }
+
+      if (vals.satuan === 'karung') {
+        if (!vals.jumlahSatuan || vals.jumlahSatuan < 1) {
+          if (!silent) showToast('Jumlah KARUNG wajib diisi (minimal 1).', 'warning');
+          return false;
+        }
+        if (vals.kgKarungRaw !== '' && (!vals.kgPerKarung || vals.kgPerKarung <= 0)) {
+          if (!silent) showToast('Isi kg per karung harus lebih dari 0 (atau kosongkan jika tidak tahu).', 'warning');
+          return false;
+        }
+      } else if (vals.satuan === 'pcs') {
+        el.textContent = `${formatNumber(vals.jumlahSatuan)} pcs`;
+        return;
+      }
+      if (vals.satuan === 'pak') {
+        if (vals.jumlahSatuan > 0 && vals.isiPerPak && vals.isiPerPak > 0) {
+          el.textContent = `${formatNumber(vals.jumlahSatuan)} pak × ${formatNumber(vals.isiPerPak)} pcs = ${formatNumber(vals.jumlahSatuan * vals.isiPerPak)} pcs`;
+        } else if (vals.jumlahSatuan > 0) {
+          el.textContent = `${formatNumber(vals.jumlahSatuan)} pak (isi/pak opsional)`;
+        } else {
+          el.textContent = '0 pak';
+        }
+        return;
+      }
+      // dus
+      if (vals.jumlahSatuan <= 0) {
+        el.textContent = '0 dus';
+        return;
+      }
+      if (vals.dusMode === 'direct_pcs') {
+        if (vals.pcsPerDus && vals.pcsPerDus > 0) {
+          el.textContent = `${formatNumber(vals.jumlahSatuan)} dus × ${formatNumber(vals.pcsPerDus)} pcs = ${formatNumber(vals.jumlahSatuan * vals.pcsPerDus)} pcs`;
+        } else {
+          el.textContent = `${formatNumber(vals.jumlahSatuan)} dus (pcs/dus opsional)`;
+        }
+        return;
+      }
+      const hasPak = vals.pakPerDus && vals.pakPerDus > 0;
+      const hasPcs = vals.pcsPerPak && vals.pcsPerPak > 0;
+      if (hasPak && hasPcs) {
+        const totalPak = vals.jumlahSatuan * vals.pakPerDus;
+        const totalPcs = totalPak * vals.pcsPerPak;
+        el.textContent = `${formatNumber(vals.jumlahSatuan)} dus = ${formatNumber(totalPak)} pak = ${formatNumber(totalPcs)} pcs`;
+      } else if (hasPak) {
+        el.textContent = `${formatNumber(vals.jumlahSatuan)} dus = ${formatNumber(vals.jumlahSatuan * vals.pakPerDus)} pak (pcs/pak opsional)`;
+      } else {
+        el.textContent = `${formatNumber(vals.jumlahSatuan)} dus (pak & pcs opsional)`;
+      }
+    }
+
+    function resetFormInputs() {
+      document.getElementById('input-nama').value = '';
+      document.getElementById('input-jumlah-pcs').value = '';
+      document.getElementById('input-jumlah-pak').value = '';
+      document.getElementById('input-isi-pak').value = '';
+      document.getElementById('input-jumlah-dus').value = '';
+      document.getElementById('input-pak-per-dus').value = '';
+      document.getElementById('input-pcs-per-pak-dus').value = '';
+      document.getElementById('input-jumlah-dus-direct').value = '';
+      document.getElementById('input-pcs-per-dus').value = '';
+      document.getElementById('input-jumlah-karung').value = '';
+      document.getElementById('input-kg-karung').value = '';
+      document.getElementById('input-catatan').value = '';
+      updateEstimasiPcs();
+      document.getElementById('input-nama').focus();
+    }
+
+    function validateForm(vals, silent = false) {
+      if (!vals.namaBarang) {
+        if (!silent) showToast('Nama barang wajib diisi.', 'warning');
+        return false;
+      }
+      if (vals.satuan === 'pcs') {
+        if (!vals.jumlahSatuan || vals.jumlahSatuan < 1) {
+          if (!silent) showToast('Isi / jumlah PCS wajib diisi (minimal 1).', 'warning');
+          return false;
+        }
+      } else if (vals.satuan === 'pak') {
+        if (!vals.jumlahSatuan || vals.jumlahSatuan < 1) {
+          if (!silent) showToast('Jumlah PAK wajib diisi (minimal 1).', 'warning');
+          return false;
+        }
+        if (vals.isiRaw !== '' && (!vals.isiPerPak || vals.isiPerPak < 1)) {
+          if (!silent) showToast('Isi per pak harus minimal 1 (atau kosongkan jika tidak tahu).', 'warning');
+          return false;
+        }
+      } else {
+        if (!vals.jumlahSatuan || vals.jumlahSatuan < 1) {
+          if (!silent) showToast('Jumlah DUS wajib diisi (minimal 1).', 'warning');
+          return false;
+        }
+        if (vals.dusMode === 'direct_pcs') {
+          if (vals.pcsPerDusRaw !== '' && (!vals.pcsPerDus || vals.pcsPerDus < 1)) {
+            if (!silent) showToast('Isi PCS per dus harus minimal 1 (atau kosongkan jika tidak tahu).', 'warning');
+            return false;
+          }
+        } else {
+          if (vals.pakPerDusRaw !== '' && (!vals.pakPerDus || vals.pakPerDus < 1)) {
+            if (!silent) showToast('Pak per dus harus minimal 1 (atau kosongkan jika tidak tahu).', 'warning');
+            return false;
+          }
+          if (vals.pcsPerPakRaw !== '' && (!vals.pcsPerPak || vals.pcsPerPak < 1)) {
+            if (!silent) showToast('PCS per pak harus minimal 1 (atau kosongkan jika tidak tahu).', 'warning');
+            return false;
+          }
+        }
+      }
+      return true;
+    }
+
+    function buildDraftObject(vals) {
+      const item = {
+        id: 'draft-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        namaBarang: vals.namaBarang,
+        satuan: vals.satuan,
+        jumlahSatuan: vals.jumlahSatuan,
+        isiPerPak: vals.satuan === 'pak' ? (vals.isiPerPak || null) : null,
+        dusMode: vals.satuan === 'dus' ? vals.dusMode : null,
+        pakPerDus: vals.satuan === 'dus' && vals.dusMode === 'pak_pcs' ? (vals.pakPerDus || null) : null,
+        pcsPerPak: vals.satuan === 'dus' && vals.dusMode === 'pak_pcs' ? (vals.pcsPerPak || null) : null,
+        pcsPerDus: vals.satuan === 'dus' && vals.dusMode === 'direct_pcs' ? (vals.pcsPerDus || null) : null,
+        kgPerKarung: vals.satuan === 'karung' ? (vals.kgPerKarung || null) : null,
+        tujuan: vals.tujuan,
+        catatan: vals.catatan,
+      };
+      item.totalPcs = vals.satuan === 'karung' ? null : computeTotals(item).totalPcs;
+      return item;
+    }
+
+    function handleAddToDraft() {
+      const vals = readFormValues();
+      if (!validateForm(vals)) return;
+      draftItems.push(buildDraftObject(vals));
+      saveData();
+      resetFormInputs();
+      renderDraft();
+      renderNav();
+      showToast(`"${vals.namaBarang}" ditambahkan ke daftar sementara.`, 'success');
+    }
+
+    function removeDraftItem(id) {
+      draftItems = draftItems.filter(item => item.id !== id);
+      saveData();
+      renderDraft();
+      renderNav();
+    }
+
+    function clearDraft() {
+      draftItems = [];
+      saveData();
+      renderDraft();
+      renderNav();
+      showToast('Daftar sementara dikosongkan.', 'info');
+    }
+
+    function handleProcessRequest() {
+      const formVals = readFormValues();
+      if (formVals.namaBarang || formVals.jumlahSatuan) {
+        if (validateForm(formVals, true)) {
+          draftItems.push(buildDraftObject(formVals));
+          resetFormInputs();
+        } else if (draftItems.length === 0) {
+          validateForm(formVals, false);
+          return;
+        }
+      }
+
+      if (draftItems.length === 0) {
+        showToast('Tambahkan minimal 1 barang terlebih dahulu.', 'warning');
+        return;
+      }
+
+      const noPermintaan = generateRequestNumber();
+      const tanggalPesan = formatDateTimeID(new Date());
+
+      const newRequests = draftItems.map((item, idx) => {
+        const calc = computeTotals(item);
+        const defaultTarget = getTargetQtyForIncoming(item);
+        return {
+          id: 'req-' + Date.now() + '-' + idx,
+          noPermintaan,
+          tanggalPesan,
+          namaBarang: item.namaBarang,
+          satuan: item.satuan,
+          jumlahSatuan: item.jumlahSatuan,
+          isiPerPak: item.isiPerPak ?? null,
+          dusMode: item.dusMode ?? (item.satuan === 'dus' ? 'pak_pcs' : null),
+          pakPerDus: item.pakPerDus ?? null,
+          pcsPerPak: item.pcsPerPak ?? null,
+          pcsPerDus: item.pcsPerDus ?? null,
+          kgPerKarung: item.kgPerKarung ?? null,
+          totalPcs: item.satuan === 'karung' ? null : calc.totalPcs,
+          tujuan: item.tujuan,
+          catatan: item.catatan,
+          cekStatus: 'sesuai',
+          cekJumlahDatang: defaultTarget,
+          cekCatatan: '',
+        };
+      });
+
+      requests = [...newRequests, ...requests];
+      draftItems = [];
+      saveData();
+      renderAll();
+      showToast(`Permintaan ${noPermintaan} berhasil diproses (${newRequests.length} barang).`, 'success');
+      switchTab('requests');
+    }
+
+    function renderDraft() {
+      const container = document.getElementById('draft-list');
+      const countBadge = document.getElementById('draft-count-badge');
+      const clearBtn = document.getElementById('btn-clear-draft');
+
+      countBadge.textContent = `${draftItems.length} item`;
+      clearBtn.classList.toggle('hidden', draftItems.length === 0);
+
+      if (draftItems.length === 0) {
+        container.innerHTML = `
+          <div class="flex-1 flex flex-col items-center justify-center text-center py-10 px-4 border-2 border-dashed border-slate-200 rounded-xl bg-slate-50/50">
+            <div class="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 mb-3">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+              </svg>
+            </div>
+            <p class="text-sm font-medium text-slate-600">Belum ada barang di daftar sementara</p>
+            <p class="text-xs text-slate-400 mt-1">Isi form di samping lalu klik "Tambah ke Daftar" atau langsung "Proses Permintaan".</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="space-y-2.5">
+          ${draftItems.map(item => `
+            <div class="flex items-start justify-between gap-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-white transition">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-semibold text-sm text-slate-900">${escapeHtml(item.namaBarang)}</span>
+                  <span class="text-[11px] font-medium px-2 py-0.5 rounded-md ${
+                    item.tujuan === 'Gudang' ? 'bg-slate-800 text-white' : 'bg-blue-100 text-blue-800'
+                  }">${escapeHtml(item.tujuan)}</span>
+                </div>
+                <p id="detail-req-${item.id}" class="text-xs text-slate-600 mt-1">${formatQuantityDetail(item, 'html-dark')}</p>
+                ${item.catatan ? `<p class="text-xs text-slate-500 italic mt-1">"${escapeHtml(item.catatan)}"</p>` : ''}
+              </div>
+              <button onclick="removeDraftItem('${item.id}')" title="Hapus item" class="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                </svg>
+              </button>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function deleteRequestItem(id) {
+      const target = requests.find(r => r.id === id);
+      if (!target) return;
+      openConfirmModal(
+        'Hapus Permintaan?',
+        `Barang "${target.namaBarang}" dari ${target.noPermintaan} akan dihapus dari daftar permintaan aktif.`,
+        'Hapus',
+        'bg-red-600 hover:bg-red-700',
+        () => {
+          requests = requests.filter(r => r.id !== id);
+          openSpecEditors.delete(id);
+          saveData();
+          renderAll();
+          showToast('Item permintaan dihapus.', 'info');
+        }
+      );
+    }
+
+    function formatWhatsAppMessage(noPermintaan, tanggalPesan, items) {
+      const lines = [
+        `*PERMINTAAN BARANG*`,
+        `No: ${noPermintaan}`,
+        `Tanggal: ${tanggalPesan}`,
+        `──────────────────`,
+      ];
+
+      items.forEach((item, idx) => {
+        const detail = formatQuantityDetail(item, 'plain');
+        lines.push(`${idx + 1}. *${item.namaBarang}*`);
+        lines.push(`   • Jumlah: ${detail}`);
+        lines.push(`   • Tujuan: ${item.tujuan}`);
+        if (item.catatan && item.catatan.trim()) {
+          lines.push(`   • Catatan: _${item.catatan.trim()}_`);
+        }
+        if (idx < items.length - 1) lines.push('');
+      });
+
+      lines.push(`──────────────────`);
+      lines.push(`Total: ${items.length} jenis barang`);
+      lines.push(`Mohon dicek & diproses, terima kasih 🙏`);
+      return lines.join('\n');
+    }
+
+    function shareRequestToWhatsApp(noPermintaan) {
+      const items = requests.filter(r => r.noPermintaan === noPermintaan);
+      if (items.length === 0) {
+        showToast('Data permintaan tidak ditemukan.', 'warning');
+        return;
+      }
+      const message = formatWhatsAppMessage(noPermintaan, items[0].tanggalPesan, items);
+      const url = `https://wa.me/?text=${encodeURIComponent(message)}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+      showToast(`Membuka WhatsApp untuk ${noPermintaan}...`, 'success');
+    }
+
+    function renderRequests() {
+      const container = document.getElementById('requests-container');
+      const search = document.getElementById('req-search').value.trim().toLowerCase();
+      const filterTujuan = document.getElementById('req-filter-tujuan').value;
+
+      const filtered = requests.filter(item => {
+        const matchSearch =
+          !search ||
+          item.namaBarang.toLowerCase().includes(search) ||
+          item.noPermintaan.toLowerCase().includes(search);
+        const matchTujuan = filterTujuan === 'Semua' || item.tujuan === filterTujuan;
+        return matchSearch && matchTujuan;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center">
+            <div class="w-14 h-14 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+              </svg>
+            </div>
+            <h3 class="text-base font-semibold text-slate-800">Tidak ada permintaan aktif</h3>
+            <p class="text-sm text-slate-500 mt-1">Semua permintaan telah selesai dicek atau belum ada data yang cocok dengan filter.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const groups = {};
+      filtered.forEach(item => {
+        if (!groups[item.noPermintaan]) {
+          groups[item.noPermintaan] = {
+            noPermintaan: item.noPermintaan,
+            tanggalPesan: item.tanggalPesan,
+            items: [],
+          };
+        }
+        groups[item.noPermintaan].items.push(item);
+      });
+
+      container.innerHTML = Object.values(groups).map(group => `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="bg-slate-50 border-b border-slate-200 px-4 sm:px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <span class="font-bold text-sm text-slate-900 font-mono">${escapeHtml(group.noPermintaan)}</span>
+              <span class="text-xs text-slate-500 flex items-center gap-1">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                ${escapeHtml(group.tanggalPesan)}
+              </span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                Menunggu Barang
+              </span>
+              <button onclick="shareRequestToWhatsApp('${escapeHtml(group.noPermintaan)}')" class="text-xs font-semibold text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-3 py-1 rounded-lg transition flex items-center gap-1">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
+                </svg>
+                Share WA
+              </button>
+              <button onclick="switchTab('incoming')" class="text-xs font-semibold text-blue-600 hover:text-blue-700 bg-blue-50 hover:bg-blue-100 px-3 py-1 rounded-lg transition">
+                Cek Barang Datang →
+              </button>
+            </div>
+          </div>
+
+          <div class="divide-y divide-slate-100">
+            ${group.items.map(item => {
+              const calc = item.satuan === 'karung' ? computeKarungTotals(item) : computeTotals(item);
+              return `
+              <div class="px-4 sm:px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/60 transition">
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="font-semibold text-sm text-slate-900">${escapeHtml(item.namaBarang)}</span>
+                    <span class="text-[11px] font-medium px-2 py-0.5 rounded-md ${
+                      item.tujuan === 'Gudang' ? 'bg-slate-800 text-white' : 'bg-blue-100 text-blue-800'
+                    }">Tujuan: ${escapeHtml(item.tujuan)}</span>
+                    ${calc.isIncomplete ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Isi belum lengkap</span>` : ''}
+                  </div>
+                  <p class="text-xs text-slate-600 mt-1">
+                    Diminta: ${formatQuantityDetail(item, 'html-blue')}
+                  </p>
+                  ${item.catatan ? `<p class="text-xs text-slate-500 italic mt-1">Catatan: ${escapeHtml(item.catatan)}</p>` : ''}
+                </div>
+                <button onclick="deleteRequestItem('${item.id}')" class="self-start sm:self-center text-xs font-medium text-red-600 hover:bg-red-50 px-2.5 py-1.5 rounded-lg transition flex items-center gap-1 shrink-0">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                  </svg>
+                  Hapus
+                </button>
+              </div>
+            `;}).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleSpecEditor(id) {
+      if (openSpecEditors.has(id)) openSpecEditors.delete(id);
+      else openSpecEditors.add(id);
+      renderIncoming();
+    }
+
+    function setIncomingDusMode(id, mode) {
+      const item = requests.find(r => r.id === id);
+      if (!item) return;
+      item.dusMode = mode;
+      if (mode === 'direct_pcs') {
+        item.pakPerDus = null;
+        item.pcsPerPak = null;
+      } else {
+        item.pcsPerDus = null;
+      }
+      item.totalPcs = computeTotals(item).totalPcs;
+      const target = getTargetQtyForIncoming(item);
+      if ((item.cekStatus || 'sesuai') === 'sesuai') item.cekJumlahDatang = target;
+      saveData();
+      renderIncoming();
+    }
+
+    function updateIncomingPackSpec(id, field, rawVal) {
+      const item = requests.find(r => r.id === id);
+      if (!item) return;
+      const trimmed = String(rawVal).trim();
+      const parsed = field === 'kgPerKarung'
+        ? (trimmed === '' ? null : Math.max(0, parseFloat(trimmed) || 0))
+        : (trimmed === '' ? null : Math.max(1, parseInt(trimmed, 10) || 0));
+      item[field] = parsed || null;
+      item.totalPcs = item.satuan === 'karung' ? null : computeTotals(item).totalPcs;
+      const calc = item.satuan === 'karung' ? computeKarungTotals(item) : computeTotals(item);
+      const target = getTargetQtyForIncoming(item);
+      const unit = getUnitForIncoming(item);
+      if ((item.cekStatus || 'sesuai') === 'sesuai') item.cekJumlahDatang = target;
+      saveData();
+
+      const detailEl = document.getElementById(`detail-req-${id}`);
+      if (detailEl) detailEl.innerHTML = formatQuantityDetail(item, 'html-dark');
+
+      const targetEl = document.getElementById(`target-req-${id}`);
+      if (targetEl) {
+        const unitHint = item.satuan !== 'pcs' && calc.hasPcsInfo
+          ? ` <span class="text-xs font-normal text-slate-500">(${formatNumber(item.jumlahSatuan)} ${getSatuanLabel(item.satuan)})</span>`
+          : '';
+        targetEl.innerHTML = `${formatNumber(target)} ${unit}${unitHint}`;
+      }
+
+      const incompleteBadge = document.getElementById(`incomplete-badge-${id}`);
+      if (incompleteBadge) {
+        incompleteBadge.classList.toggle('hidden', !calc.isIncomplete);
+      }
+    }
+
+    function updateIncomingStatus(id, status) {
+      const item = requests.find(r => r.id === id);
+      if (!item) return;
+      const target = getTargetQtyForIncoming(item);
+      item.cekStatus = status;
+      if (status === 'sesuai') {
+        item.cekJumlahDatang = target;
+        item.cekActual = getDefaultActualSpec(item);
+      } else if (status === 'tidak_datang') {
+        item.cekJumlahDatang = 0;
+      } else if (status === 'sebagian') {
+        if (!item.cekActual) {
+          const def = getDefaultActualSpec(item);
+          if (def.jumlahSatuan > 1) def.jumlahSatuan = Math.max(1, Math.floor(def.jumlahSatuan / 2));
+          item.cekActual = def;
+        }
+        const metrics = computeActualMetrics(item);
+        item.cekJumlahDatang = metrics.actualQty;
+      }
+      saveData();
+      renderIncoming();
+    }
+
+    function updateIncomingQty(id, val) {
+      const item = requests.find(r => r.id === id);
+      if (!item) return;
+      const target = getTargetQtyForIncoming(item);
+      const unit = getUnitForIncoming(item);
+      const num = Math.max(0, parseInt(val, 10) || 0);
+      item.cekJumlahDatang = num;
+      saveData();
+      const selisihEl = document.getElementById(`selisih-${id}`);
+      if (selisihEl) {
+        const diff = num - target;
+        if (diff < 0) {
+          selisihEl.className = 'text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-lg inline-block mt-2';
+          selisihEl.textContent = `Kurang ${formatNumber(Math.abs(diff))} ${unit} dari permintaan (${formatNumber(target)} ${unit})`;
+        } else if (diff > 0) {
+          selisihEl.className = 'text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-lg inline-block mt-2';
+          selisihEl.textContent = `Lebih ${formatNumber(diff)} ${unit} dari permintaan (${formatNumber(target)} ${unit})`;
+        } else {
+          selisihEl.className = 'text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg inline-block mt-2';
+          selisihEl.textContent = `Jumlah pas / sesuai (${formatNumber(target)} ${unit})`;
+        }
+      }
+    }
+
+    function updateIncomingNote(id, val) {
+      const item = requests.find(r => r.id === id);
+      if (!item) return;
+      item.cekCatatan = val;
+      saveData();
+    }
+
+    function updateActualField(id, field, rawVal) {
+      const item = requests.find(r => r.id === id);
+      if (!item) return;
+      const actual = ensureActualSpec(item);
+      const trimmed = String(rawVal).trim();
+      if (field === 'jumlahSatuan') {
+        actual.jumlahSatuan = Math.max(0, parseInt(trimmed, 10) || 0);
+      } else if (field === 'kgPerKarung') {
+        actual.kgPerKarung = trimmed === '' ? null : Math.max(0, parseFloat(trimmed) || 0);
+      } else {
+        actual[field] = trimmed === '' ? null : Math.max(1, parseInt(trimmed, 10) || 0);
+      }
+      const metrics = computeActualMetrics(item);
+      item.cekJumlahDatang = metrics.actualQty;
+      saveData();
+
+      // Update ringkasan & selisih secara real-time tanpa me-render ulang input (fokus tidak hilang)
+      const summaryEl = document.getElementById(`ringkasan-${id}`);
+      if (summaryEl) {
+        summaryEl.innerHTML = `Ringkasan datang: <strong>${escapeHtml(metrics.summaryText)}</strong>`;
+      }
+      const selisihEl = document.getElementById(`selisih-${id}`);
+      if (selisihEl) {
+        const mUnit = metrics.unit;
+        const mTarget = metrics.targetQty;
+        const mDiff = metrics.diff;
+        if (mDiff < 0) {
+          selisihEl.className = 'text-xs font-semibold text-amber-800 bg-amber-100 border border-amber-300 px-2.5 py-0.5 rounded-lg';
+          selisihEl.textContent = `Kurang ${formatNumber(Math.abs(mDiff))} ${mUnit} dari target (${formatNumber(mTarget)} ${mUnit})`;
+        } else if (mDiff > 0) {
+          selisihEl.className = 'text-xs font-semibold text-blue-800 bg-blue-100 border border-blue-300 px-2.5 py-0.5 rounded-lg';
+          selisihEl.textContent = `Lebih ${formatNumber(mDiff)} ${mUnit} dari target (${formatNumber(mTarget)} ${mUnit})`;
+        } else {
+          selisihEl.className = 'text-xs font-semibold text-emerald-800 bg-emerald-100 border border-emerald-300 px-2.5 py-0.5 rounded-lg';
+          selisihEl.textContent = `Pas / sesuai target (${formatNumber(mTarget)} ${mUnit})`;
+        }
+      }
+    }
+
+    function setActualDusMode(id, mode) {
+      const item = requests.find(r => r.id === id);
+      if (!item) return;
+      const actual = ensureActualSpec(item);
+      actual.dusMode = mode;
+      if (mode === 'direct_pcs') {
+        actual.pakPerDus = null;
+        actual.pcsPerPak = null;
+        actual.pcsPerDus = item.pcsPerDus ?? null;
+      } else {
+        actual.pcsPerDus = null;
+        actual.pakPerDus = item.pakPerDus ?? null;
+        actual.pcsPerPak = item.pcsPerPak ?? null;
+      }
+      const metrics = computeActualMetrics(item);
+      item.cekJumlahDatang = metrics.actualQty;
+      saveData();
+      renderIncoming();
+    }
+
+    function confirmIncomingItem(id) {
+      const item = requests.find(r => r.id === id);
+      if (!item) return;
+
+      const status = item.cekStatus || 'sesuai';
+      let target = getTargetQtyForIncoming(item);
+      let unit = getUnitForIncoming(item);
+      let jumlahDatang = target;
+      let actualSummary = '';
+
+      if (status === 'sebagian') {
+        const metrics = computeActualMetrics(item);
+        target = metrics.targetQty;
+        unit = metrics.unit;
+        jumlahDatang = metrics.actualQty;
+        actualSummary = metrics.summaryText;
+      } else if (status === 'tidak_datang') {
+        jumlahDatang = 0;
+        actualSummary = `0 ${unit}`;
+      } else {
+        actualSummary = formatQuantityDetail(item, 'plain');
+      }
+
+      let actualSpec = null;
+      if (status === 'sebagian') {
+        const metrics = computeActualMetrics(item);
+        actualSpec = JSON.parse(JSON.stringify(metrics.actualObj));
+      } else if (status === 'sesuai') {
+        actualSpec = {
+          satuan: item.satuan,
+          dusMode: item.dusMode ?? null,
+          jumlahSatuan: item.jumlahSatuan,
+          kgPerKarung: item.kgPerKarung ?? null,
+          isiPerPak: item.isiPerPak ?? null,
+          pakPerDus: item.pakPerDus ?? null,
+          pcsPerPak: item.pcsPerPak ?? null,
+          pcsPerDus: item.pcsPerDus ?? null,
+        };
+      } else {
+        actualSpec = {
+          satuan: item.satuan,
+          dusMode: item.dusMode ?? null,
+          jumlahSatuan: 0,
+          kgPerKarung: item.kgPerKarung ?? null,
+          isiPerPak: item.isiPerPak ?? null,
+          pakPerDus: item.pakPerDus ?? null,
+          pcsPerPak: item.pcsPerPak ?? null,
+          pcsPerDus: item.pcsPerDus ?? null,
+        };
+      }
+
+      const selisihPcs = jumlahDatang - target;
+      const historyEntry = {
+        id: 'hist-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        noPermintaan: item.noPermintaan,
+        namaBarang: item.namaBarang,
+        satuan: item.satuan,
+        jumlahSatuan: item.jumlahSatuan,
+        isiPerPak: item.isiPerPak ?? null,
+        dusMode: item.dusMode ?? null,
+        pakPerDus: item.pakPerDus ?? null,
+        pcsPerPak: item.pcsPerPak ?? null,
+        pcsPerDus: item.pcsPerDus ?? null,
+        actualSummary,
+        actualSpec,
+        totalDimintaPcs: target,
+        jumlahDatangPcs: jumlahDatang,
+        selisihPcs,
+        unitLabel: unit,
+        tujuan: item.tujuan,
+        status,
+        tanggalPesan: item.tanggalPesan,
+        tanggalTerima: formatDateTimeID(new Date()),
+        catatanPesan: item.catatan || '',
+        catatanTerima: (item.cekCatatan || '').trim(),
+      };
+
+      historyItems.unshift(historyEntry);
+      requests = requests.filter(r => r.id !== id);
+      openSpecEditors.delete(id);
+      saveData();
+      renderAll();
+      showToast(`"${item.namaBarang}" disimpan ke Riwayat.`, 'success');
+      if (isAutoWaEnabled()) {
+        openWhatsAppText(formatIncomingHistoryWA(historyEntry));
+      }
+    }
+
+    function renderIncoming() {
+      const container = document.getElementById('incoming-container');
+      const search = document.getElementById('inc-search').value.trim().toLowerCase();
+      const filterTujuan = document.getElementById('inc-filter-tujuan').value;
+
+      const filtered = requests.filter(item => {
+        const matchSearch =
+          !search ||
+          item.namaBarang.toLowerCase().includes(search) ||
+          item.noPermintaan.toLowerCase().includes(search);
+        const matchTujuan = filterTujuan === 'Semua' || item.tujuan === filterTujuan;
+        return matchSearch && matchTujuan;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center">
+            <div class="w-14 h-14 rounded-full bg-emerald-50 text-emerald-500 flex items-center justify-center mx-auto mb-3">
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+              </svg>
+            </div>
+            <h3 class="text-base font-semibold text-slate-800">Semua barang telah diverifikasi</h3>
+            <p class="text-sm text-slate-500 mt-1">Tidak ada barang yang menunggu pengecekan kedatangan saat ini.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(item => {
+        const calc = item.satuan === 'karung' ? computeKarungTotals(item) : computeTotals(item);
+        const target = getTargetQtyForIncoming(item);
+        const unit = getUnitForIncoming(item);
+        const status = item.cekStatus || 'sesuai';
+        const datang = status === 'sesuai' ? target : status === 'tidak_datang' ? 0 : (item.cekJumlahDatang ?? 0);
+        const diff = datang - target;
+        const canEditSpec = item.satuan === 'pak' || item.satuan === 'dus' || item.satuan === 'karung';
+        const isEditorOpen = canEditSpec && (calc.isIncomplete || openSpecEditors.has(item.id));
+
+        let specEditorHtml = '';
+        if (canEditSpec && isEditorOpen) {
+          if (item.satuan === 'karung') {
+            specEditorHtml = `
+              <div class="mt-3.5 p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 flex flex-wrap items-center gap-3">
+                <span class="text-xs font-bold text-amber-900">Lengkapi / Edit Isi Karung:</span>
+                <div class="flex items-center gap-1.5">
+                  <input
+                    type="number"
+                    min="0.1"
+                    step="any"
+                    value="${item.kgPerKarung ?? ''}"
+                    oninput="updateIncomingPackSpec('${item.id}', 'kgPerKarung', this.value)"
+                    inputmode="decimal"
+                    placeholder="Isi kg/karung"
+                    class="w-32 rounded-lg border border-amber-300 bg-white px-2.5 py-1.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500"
+                  />
+                  <span class="text-xs text-amber-900">kg / karung</span>
+                </div>
+              </div>
+            `;
+          } else if (item.satuan === 'pak') {
+            specEditorHtml = `
+              <div class="mt-3.5 p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 flex flex-wrap items-center gap-3">
+                <span class="text-xs font-bold text-amber-900">Lengkapi / Edit Isi Pak:</span>
+                <div class="flex items-center gap-1.5">
+                  <input
+                    type="number"
+                    min="1"
+                    value="${item.isiPerPak ?? ''}"
+                    oninput="updateIncomingPackSpec('${item.id}', 'isiPerPak', this.value)"
+                    inputmode="numeric"
+                    placeholder="Isi pcs/pak"
+                    class="w-32 rounded-lg border border-amber-300 bg-white px-2.5 py-1.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500"
+                  />
+                  <span class="text-xs text-amber-900">pcs / pak</span>
+                </div>
+              </div>
+            `;
+          } else {
+            const dusMode = item.dusMode || 'pak_pcs';
+            specEditorHtml = `
+              <div class="mt-3.5 p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-xs font-bold text-amber-900">Lengkapi / Edit Isi Dus:</span>
+                  <div class="inline-flex rounded-lg bg-white border border-amber-300 p-0.5 text-[11px] font-semibold">
+                    <button type="button" onclick="setIncomingDusMode('${item.id}', 'pak_pcs')" class="px-2.5 py-1 rounded-md transition ${
+                      dusMode === 'pak_pcs' ? 'bg-amber-500 text-white' : 'text-amber-900 hover:bg-amber-50'
+                    }">Dus → Pak → PCS</button>
+                    <button type="button" onclick="setIncomingDusMode('${item.id}', 'direct_pcs')" class="px-2.5 py-1 rounded-md transition ${
+                      dusMode === 'direct_pcs' ? 'bg-amber-500 text-white' : 'text-amber-900 hover:bg-amber-50'
+                    }">Dus → Langsung PCS</button>
+                  </div>
+                </div>
+                ${
+                  dusMode === 'direct_pcs'
+                    ? `
+                    <div class="flex flex-wrap items-center gap-2">
+                      <input
+                        type="number"
+                        min="1"
+                        value="${item.pcsPerDus ?? ''}"
+                        oninput="updateIncomingPackSpec('${item.id}', 'pcsPerDus', this.value)"
+                        inputmode="numeric"
+                        placeholder="Isi pcs/dus"
+                        class="w-32 rounded-lg border border-amber-300 bg-white px-2.5 py-1.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500"
+                      />
+                      <span class="text-xs text-amber-900">pcs / dus</span>
+                    </div>
+                  `
+                    : `
+                    <div class="flex flex-wrap items-center gap-3">
+                      <div class="flex items-center gap-1.5">
+                        <input
+                          type="number"
+                          min="1"
+                          value="${item.pakPerDus ?? ''}"
+                          oninput="updateIncomingPackSpec('${item.id}', 'pakPerDus', this.value)"
+                          inputmode="numeric"
+                          placeholder="Pak/dus"
+                          class="w-24 rounded-lg border border-amber-300 bg-white px-2.5 py-1.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500"
+                        />
+                        <span class="text-xs text-amber-900">pak/dus</span>
+                      </div>
+                      <div class="flex items-center gap-1.5">
+                        <input
+                          type="number"
+                          min="1"
+                          value="${item.pcsPerPak ?? ''}"
+                          oninput="updateIncomingPackSpec('${item.id}', 'pcsPerPak', this.value)"
+                          inputmode="numeric"
+                          placeholder="PCS/pak"
+                          class="w-24 rounded-lg border border-amber-300 bg-white px-2.5 py-1.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500"
+                        />
+                        <span class="text-xs text-amber-900">pcs/pak</span>
+                      </div>
+                    </div>
+                  `
+                }
+              </div>
+            `;
+          }
+        }
+
+        return `
+          <div class="bg-white rounded-2xl border ${calc.isIncomplete ? 'border-amber-300' : 'border-slate-200'} shadow-sm p-4 sm:p-5">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-3.5 border-b border-slate-100">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-bold text-base text-slate-900">${escapeHtml(item.namaBarang)}</span>
+                  <span class="text-[11px] font-medium px-2 py-0.5 rounded-md ${
+                    item.tujuan === 'Gudang' ? 'bg-slate-800 text-white' : 'bg-blue-100 text-blue-800'
+                  }">${escapeHtml(item.tujuan)}</span>
+                  <span id="incomplete-badge-${item.id}" class="${calc.isIncomplete ? '' : 'hidden'} text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">Isi belum lengkap</span>
+                </div>
+                <p class="text-xs text-slate-500 mt-1">
+                  <span class="font-mono font-medium text-slate-700">${escapeHtml(item.noPermintaan)}</span> • Pesan: ${escapeHtml(item.tanggalPesan)}
+                </p>
+                <p class="text-xs text-slate-600 mt-1">${formatQuantityDetail(item, 'html-dark')}</p>
+              </div>
+              <div class="flex sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0">
+                <div class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-left sm:text-right">
+                  <p class="text-[11px] text-slate-500 uppercase font-medium">Target Verifikasi</p>
+                  <p id="target-req-${item.id}" class="text-sm font-bold text-slate-900">
+                    ${formatNumber(target)} ${unit}
+                    ${item.satuan !== 'pcs' && calc.hasPcsInfo ? `<span class="text-xs font-normal text-slate-500">(${formatNumber(item.jumlahSatuan)} ${getSatuanLabel(item.satuan)})</span>` : ''}
+                  </p>
+                </div>
+                ${
+                  canEditSpec
+                    ? `<button type="button" onclick="toggleSpecEditor('${item.id}')" class="text-xs font-semibold px-3 py-1.5 rounded-lg transition ${
+                        calc.isIncomplete
+                          ? 'bg-amber-500 hover:bg-amber-600 text-white shadow-xs'
+                          : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+                      }">${calc.isIncomplete ? 'Lengkapi Isi' : (isEditorOpen ? 'Tutup Edit Isi' : 'Edit Isi')}</button>`
+                    : ''
+                }
+              </div>
+            </div>
+
+            ${specEditorHtml}
+
+            <div class="mt-4">
+              <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-2">Status Kedatangan</label>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <button
+                  type="button"
+                  onclick="updateIncomingStatus('${item.id}', 'sesuai')"
+                  class="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border text-sm font-semibold transition ${
+                    status === 'sesuai'
+                      ? 'border-emerald-600 bg-emerald-50 text-emerald-700 ring-2 ring-emerald-500/20'
+                      : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                  }"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                  </svg>
+                  Sesuai (Lengkap)
+                </button>
+
+                <button
+                  type="button"
+                  onclick="updateIncomingStatus('${item.id}', 'sebagian')"
+                  class="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border text-sm font-semibold transition ${
+                    status === 'sebagian'
+                      ? 'border-amber-500 bg-amber-50 text-amber-800 ring-2 ring-amber-500/20'
+                      : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                  }"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                  </svg>
+                  Tidak Sesuai / Sebagian
+                </button>
+
+                <button
+                  type="button"
+                  onclick="updateIncomingStatus('${item.id}', 'tidak_datang')"
+                  class="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border text-sm font-semibold transition ${
+                    status === 'tidak_datang'
+                      ? 'border-red-600 bg-red-50 text-red-700 ring-2 ring-red-500/20'
+                      : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                  }"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                  </svg>
+                  Tidak Datang / Kosong
+                </button>
+              </div>
+            </div>
+
+            ${
+              status === 'sebagian'
+                ? (() => {
+                    const actual = ensureActualSpec(item);
+                    const metrics = computeActualMetrics(item);
+                    const mUnit = metrics.unit;
+                    const mTarget = metrics.targetQty;
+                    const mActual = metrics.actualQty;
+                    const mDiff = metrics.diff;
+
+                    let fieldsHtml = '';
+                    if (item.satuan === 'karung') {
+                      fieldsHtml = `
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-lg">
+                          <div>
+                            <label class="block text-xs font-semibold text-amber-900 mb-1">Jumlah Karung Datang</label>
+                            <input type="number" min="0" value="${actual.jumlahSatuan ?? 0}" oninput="updateActualField('${item.id}', 'jumlahSatuan', this.value)"
+                              class="w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                          </div>
+                          <div>
+                            <label class="block text-xs font-semibold text-amber-900 mb-1">Isi per Karung (kg)</label>
+                            <input type="number" min="0.1" step="any" value="${actual.kgPerKarung ?? ''}" placeholder="Opsional" oninput="updateActualField('${item.id}', 'kgPerKarung', this.value)"
+                              class="w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                          </div>
+                        </div>
+                      `;
+                    } else if (item.satuan === 'pcs') {
+                      fieldsHtml = `
+                        <div class="max-w-xs">
+                          <label class="block text-xs font-semibold text-amber-900 mb-1">Jumlah Datang (PCS)</label>
+                          <input type="number" min="0" value="${actual.jumlahSatuan ?? 0}" oninput="updateActualField('${item.id}', 'jumlahSatuan', this.value)"
+                            class="w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                        </div>
+                      `;
+                    } else if (item.satuan === 'pak') {
+                      fieldsHtml = `
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-lg">
+                          <div>
+                            <label class="block text-xs font-semibold text-amber-900 mb-1">Jumlah Pak Datang</label>
+                            <input type="number" min="0" value="${actual.jumlahSatuan ?? 0}" oninput="updateActualField('${item.id}', 'jumlahSatuan', this.value)"
+                              class="w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                          </div>
+                          <div>
+                            <label class="block text-xs font-semibold text-amber-900 mb-1">Isi per Pak (pcs)</label>
+                            <input type="number" min="1" value="${actual.isiPerPak ?? ''}" placeholder="Opsional" oninput="updateActualField('${item.id}', 'isiPerPak', this.value)"
+                              class="w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                          </div>
+                        </div>
+                      `;
+                    } else {
+                      const aMode = actual.dusMode || 'pak_pcs';
+                      fieldsHtml = `
+                        <div class="space-y-2.5">
+                          <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs font-semibold text-amber-900">Struktur Barang Datang (DUS):</span>
+                            <div class="inline-flex rounded-lg bg-white border border-amber-300 p-0.5 text-[11px] font-semibold">
+                              <button type="button" onclick="setActualDusMode('${item.id}', 'pak_pcs')" class="px-2.5 py-1 rounded-md transition ${
+                                aMode === 'pak_pcs' ? 'bg-amber-500 text-white' : 'text-amber-900 hover:bg-amber-50'
+                              }">Dus → Pak → PCS</button>
+                              <button type="button" onclick="setActualDusMode('${item.id}', 'direct_pcs')" class="px-2.5 py-1 rounded-md transition ${
+                                aMode === 'direct_pcs' ? 'bg-amber-500 text-white' : 'text-amber-900 hover:bg-amber-50'
+                              }">Dus → Langsung PCS</button>
+                            </div>
+                          </div>
+                          ${
+                            aMode === 'direct_pcs'
+                              ? `
+                              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-lg">
+                                <div>
+                                  <label class="block text-xs font-semibold text-amber-900 mb-1">Jumlah Dus Datang</label>
+                                  <input type="number" min="0" value="${actual.jumlahSatuan ?? 0}" oninput="updateActualField('${item.id}', 'jumlahSatuan', this.value)"
+                                    class="w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                                </div>
+                                <div>
+                                  <label class="block text-xs font-semibold text-amber-900 mb-1">Isi PCS / Dus</label>
+                                  <input type="number" min="1" value="${actual.pcsPerDus ?? ''}" placeholder="Opsional" oninput="updateActualField('${item.id}', 'pcsPerDus', this.value)"
+                                    class="w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                                </div>
+                              </div>
+                            `
+                              : `
+                              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-2xl">
+                                <div>
+                                  <label class="block text-xs font-semibold text-amber-900 mb-1">Jumlah Dus Datang</label>
+                                  <input type="number" min="0" value="${actual.jumlahSatuan ?? 0}" oninput="updateActualField('${item.id}', 'jumlahSatuan', this.value)"
+                                    class="w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                                </div>
+                                <div>
+                                  <label class="block text-xs font-semibold text-amber-900 mb-1">Pak / Dus</label>
+                                  <input type="number" min="1" value="${actual.pakPerDus ?? ''}" placeholder="Opsional" oninput="updateActualField('${item.id}', 'pakPerDus', this.value)"
+                                    class="w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                                </div>
+                                <div>
+                                  <label class="block text-xs font-semibold text-amber-900 mb-1">PCS / Pak</label>
+                                  <input type="number" min="1" value="${actual.pcsPerPak ?? ''}" placeholder="Opsional" oninput="updateActualField('${item.id}', 'pcsPerPak', this.value)"
+                                    class="w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                                </div>
+                              </div>
+                            `
+                          }
+                        </div>
+                      `;
+                    }
+
+                    return `
+                      <div class="mt-4 p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 space-y-2.5">
+                        ${fieldsHtml}
+                        <div class="flex flex-wrap items-center gap-2 pt-1">
+                          <span id="ringkasan-${item.id}" class="text-xs text-amber-900">Ringkasan datang: <strong>${escapeHtml(metrics.summaryText)}</strong></span>
+                          <span id="selisih-${item.id}" class="text-xs font-semibold ${
+                            mDiff < 0
+                              ? 'text-amber-800 bg-amber-100 border border-amber-300'
+                              : mDiff > 0
+                              ? 'text-blue-800 bg-blue-100 border border-blue-300'
+                              : 'text-emerald-800 bg-emerald-100 border border-emerald-300'
+                          } px-2.5 py-0.5 rounded-lg">
+                            ${
+                              mDiff < 0
+                                ? `Kurang ${formatNumber(Math.abs(mDiff))} ${mUnit} dari target (${formatNumber(mTarget)} ${mUnit})`
+                                : mDiff > 0
+                                ? `Lebih ${formatNumber(mDiff)} ${mUnit} dari target (${formatNumber(mTarget)} ${mUnit})`
+                                : `Pas / sesuai target (${formatNumber(mTarget)} ${mUnit})`
+                            }
+                          </span>
+                        </div>
+                      </div>
+                    `;
+                  })()
+                : ''
+            }
+
+            <div class="mt-4 flex flex-col sm:flex-row gap-3 items-stretch sm:items-end">
+              <div class="flex-1">
+                <label class="block text-xs font-medium text-slate-600 mb-1">Catatan Penerimaan (opsional)</label>
+                <input
+                  type="text"
+                  value="${escapeHtml(item.cekCatatan || '')}"
+                  oninput="updateIncomingNote('${item.id}', this.value)"
+                  placeholder="Contoh: Sisa menyusul minggu depan, dus sedikit penyok..."
+                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+              </div>
+              <button
+                onclick="confirmIncomingItem('${item.id}')"
+                class="bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm px-5 py-2.5 rounded-xl transition flex items-center justify-center gap-2 shrink-0"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                </svg>
+                Konfirmasi Kedatangan
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function getStatusBadge(status) {
+      if (status === 'sesuai') {
+        return `<span class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 whitespace-nowrap">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span> Sesuai
+        </span>`;
+      }
+      if (status === 'sebagian') {
+        return `<span class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 whitespace-nowrap">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Tidak Sesuai
+        </span>`;
+      }
+      return `<span class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full bg-red-100 text-red-800 whitespace-nowrap">
+        <span class="w-1.5 h-1.5 rounded-full bg-red-600"></span> Tidak Datang
+      </span>`;
+    }
+
+    function formatHistoryIncomingDetail(h) {
+      const unit = h.unitLabel || getUnitForIncoming(h);
+      const datang = Number(h.jumlahDatangPcs) || 0;
+
+      // Jika sudah ada actualSpec yang tersimpan dari konfirmasi v2
+      if (h.actualSpec) {
+        const spec = h.actualSpec;
+        if (spec.satuan === 'karung') {
+          const kCalc = computeKarungTotals(spec);
+          const jml = Number(spec.jumlahSatuan) || 0;
+          const label = kCalc.hasKgInfo
+            ? `${formatNumber(jml)} karung (${formatNumber(kCalc.kgPerKarung)} kg/karung)`
+            : `${formatNumber(jml)} karung`;
+          const parts = [label];
+          if (kCalc.hasKgInfo) parts.push(`${formatNumber(kCalc.totalKg)} kg`);
+          return parts.join(' • ');
+        }
+        if (spec.satuan === 'dus') {
+          const jmlDus = Number(spec.jumlahSatuan) || 0;
+          const parts = [`${formatNumber(jmlDus)} dus`];
+          const calc = computeTotals(spec);
+          if (calc.hasPakInfo) parts.push(`${formatNumber(calc.totalPak)} pak`);
+          if (calc.hasPcsInfo) parts.push(`${formatNumber(calc.totalPcs)} pcs`);
+          return parts.join(' • ');
+        }
+        if (spec.satuan === 'pak') {
+          const jmlPak = Number(spec.jumlahSatuan) || 0;
+          const parts = [`${formatNumber(jmlPak)} pak`];
+          const calc = computeTotals(spec);
+          if (calc.hasPcsInfo) parts.push(`${formatNumber(calc.totalPcs)} pcs`);
+          return parts.join(' • ');
+        }
+        return `${formatNumber(datang)} pcs`;
+      }
+
+      // Fallback untuk data contoh / riwayat lama tanpa actualSpec
+      if (h.status === 'tidak_datang') {
+        return h.satuan !== 'pcs' ? `0 ${getSatuanLabel(h.satuan)} • 0 pcs` : '0 pcs';
+      }
+      if (h.satuan === 'karung') {
+        const kCalc = computeKarungTotals(h);
+        const label = kCalc.hasKgInfo
+          ? `${formatNumber(h.jumlahSatuan)} karung (${formatNumber(kCalc.kgPerKarung)} kg/karung)`
+          : `${formatNumber(h.jumlahSatuan)} karung`;
+        const parts = [label];
+        if (kCalc.hasKgInfo) parts.push(`${formatNumber(kCalc.totalKg)} kg`);
+        return parts.join(' • ');
+      }
+      if (h.satuan === 'dus') {
+        if (h.status === 'sesuai') {
+          const calc = computeTotals(h);
+          const parts = [`${formatNumber(h.jumlahSatuan)} dus`];
+          if (calc.hasPakInfo) parts.push(`${formatNumber(calc.totalPak)} pak`);
+          if (calc.hasPcsInfo) parts.push(`${formatNumber(calc.totalPcs)} pcs`);
+          return parts.join(' • ');
+        }
+        if (h.actualSummary) return h.actualSummary;
+        const dusMode = h.dusMode || 'pak_pcs';
+        if (dusMode === 'direct_pcs' && h.pcsPerDus) {
+          const estDus = datang / h.pcsPerDus;
+          const dusText = Number.isInteger(estDus) ? formatNumber(estDus) : estDus.toFixed(1).replace('.', ',');
+          return `${dusText} dus • ${formatNumber(datang)} pcs`;
+        }
+        if (dusMode === 'pak_pcs' && h.pakPerDus && h.pcsPerPak) {
+          const pcsPerDus = h.pakPerDus * h.pcsPerPak;
+          const estDus = datang / pcsPerDus;
+          const estPak = datang / h.pcsPerPak;
+          const dusText = Number.isInteger(estDus) ? formatNumber(estDus) : estDus.toFixed(1).replace('.', ',');
+          const pakText = Number.isInteger(estPak) ? formatNumber(estPak) : estPak.toFixed(1).replace('.', ',');
+          return `${dusText} dus • ${pakText} pak • ${formatNumber(datang)} pcs`;
+        }
+        return `${formatNumber(datang)} ${unit}`;
+      }
+      if (h.satuan === 'pak') {
+        if (h.status === 'sesuai') {
+          const parts = [`${formatNumber(h.jumlahSatuan)} pak`];
+          if (h.isiPerPak) parts.push(`${formatNumber(h.jumlahSatuan * h.isiPerPak)} pcs`);
+          return parts.join(' • ');
+        }
+        if (h.actualSummary) return h.actualSummary;
+        if (h.isiPerPak) {
+          const estPak = datang / h.isiPerPak;
+          const pakText = Number.isInteger(estPak) ? formatNumber(estPak) : estPak.toFixed(1).replace('.', ',');
+          return `${pakText} pak • ${formatNumber(datang)} pcs`;
+        }
+        return `${formatNumber(datang)} ${unit}`;
+      }
+      return `${formatNumber(datang)} pcs`;
+    }
+
+    function formatHistoryRequestedDetail(h) {
+      const unit = h.unitLabel || getUnitForIncoming(h);
+      const diminta = Number(h.totalDimintaPcs) || 0;
+      const calc = computeTotals(h);
+
+      if (h.satuan === 'karung') {
+        const kCalc = computeKarungTotals(h);
+        const label = kCalc.hasKgInfo
+          ? `${formatNumber(h.jumlahSatuan)} karung (${formatNumber(kCalc.kgPerKarung)} kg/karung)`
+          : `${formatNumber(h.jumlahSatuan)} karung`;
+        const parts = [label];
+        if (kCalc.hasKgInfo) parts.push(`${formatNumber(kCalc.totalKg)} kg`);
+        return parts.join(' • ');
+      }
+      if (h.satuan === 'dus') {
+        const parts = [`${formatNumber(h.jumlahSatuan)} dus`];
+        if (calc.hasPakInfo) parts.push(`${formatNumber(calc.totalPak)} pak`);
+        if (calc.hasPcsInfo) parts.push(`${formatNumber(calc.totalPcs)} pcs`);
+        return parts.join(' • ');
+      }
+      if (h.satuan === 'pak') {
+        const parts = [`${formatNumber(h.jumlahSatuan)} pak`];
+        if (calc.hasPcsInfo) parts.push(`${formatNumber(calc.totalPcs)} pcs`);
+        return parts.join(' • ');
+      }
+      return `${formatNumber(diminta)} ${unit}`;
+    }
+
+    function formatHistoryDiffDetail(h) {
+      const unit = h.unitLabel || getUnitForIncoming(h);
+      const diff = Number(h.selisihPcs) || 0;
+      const sign = diff > 0 ? '+' : '';
+
+      if (diff === 0) {
+      if (h.satuan === 'karung') {
+        const kCalcReq = computeKarungTotals(h);
+        const reqKarung = Number(h.jumlahSatuan) || 0;
+        const reqKg = kCalcReq.totalKg;
+        const perKg = (h.actualSpec && h.actualSpec.kgPerKarung) || kCalcReq.kgPerKarung || null;
+
+        let actKarung = null;
+        let actKg = Number(h.jumlahDatangPcs) || 0;
+
+        if (h.actualSpec) {
+          const kCalcAct = computeKarungTotals(h.actualSpec);
+          actKarung = Number(h.actualSpec.jumlahSatuan) || 0;
+          if (kCalcAct.hasKgInfo) actKg = kCalcAct.totalKg;
+          else if (perKg) actKg = actKarung * perKg;
+        } else if (h.status === 'tidak_datang') {
+          actKarung = 0;
+          actKg = 0;
+        } else if (perKg) {
+          actKarung = actKg / perKg;
+        }
+
+        const fmtSigned = (val) => {
+          const s = val > 0 ? '+' : '';
+          return s + (Number.isInteger(val) ? formatNumber(val) : val.toFixed(1).replace('.', ','));
+        };
+
+        const parts = [];
+        if (actKarung !== null) {
+          const karungDiffStr = `${fmtSigned(actKarung - reqKarung)} karung`;
+          parts.push(perKg ? `${karungDiffStr} (${formatNumber(perKg)} kg/karung)` : karungDiffStr);
+        }
+        if (reqKg !== null) {
+          parts.push(`${fmtSigned(actKg - reqKg)} kg`);
+        }
+        if (parts.length > 0) return parts.join(' • ');
+        return `${sign}${formatNumber(diff)} ${unit}`;
+      }
+      if (h.satuan === 'dus') {
+          const calcReq = computeTotals(h);
+          const parts = ['0 dus'];
+          if (calcReq.hasPakInfo) parts.push('0 pak');
+          if (calcReq.hasPcsInfo) parts.push('0 pcs');
+          return parts.join(' • ');
+        }
+        if (h.satuan === 'pak') {
+          const calcReq = computeTotals(h);
+          const parts = ['0 pak'];
+          if (calcReq.hasPcsInfo) parts.push('0 pcs');
+          return parts.join(' • ');
+        }
+        return `0 ${unit}`;
+      }
+
+      if (h.satuan === 'dus') {
+        const calcReq = computeTotals(h);
+        const reqDus = Number(h.jumlahSatuan) || 0;
+        const reqPak = calcReq.totalPak;
+        const reqPcs = calcReq.totalPcs;
+
+        let actDus = null;
+        let actPak = null;
+        let actPcs = Number(h.jumlahDatangPcs) || 0;
+
+        if (h.actualSpec) {
+          const calcAct = computeTotals(h.actualSpec);
+          actDus = Number(h.actualSpec.jumlahSatuan) || 0;
+          actPak = calcAct.totalPak;
+          if (calcAct.hasPcsInfo) actPcs = calcAct.totalPcs;
+        } else if (h.status === 'tidak_datang') {
+          actDus = 0;
+          actPak = reqPak !== null ? 0 : null;
+          actPcs = 0;
+        } else if ((h.dusMode || 'pak_pcs') === 'direct_pcs' && h.pcsPerDus) {
+          actDus = actPcs / h.pcsPerDus;
+        } else if ((h.dusMode || 'pak_pcs') === 'pak_pcs' && h.pakPerDus && h.pcsPerPak) {
+          actDus = actPcs / (h.pakPerDus * h.pcsPerPak);
+          actPak = actPcs / h.pcsPerPak;
+        }
+
+        const fmtSigned = (val) => {
+          const s = val > 0 ? '+' : '';
+          return s + (Number.isInteger(val) ? formatNumber(val) : val.toFixed(1).replace('.', ','));
+        };
+
+        const parts = [];
+        if (actDus !== null) {
+          parts.push(`${fmtSigned(actDus - reqDus)} dus`);
+        }
+        if (reqPak !== null && actPak !== null) {
+          parts.push(`${fmtSigned(actPak - reqPak)} pak`);
+        }
+        if (reqPcs !== null) {
+          parts.push(`${fmtSigned(actPcs - reqPcs)} pcs`);
+        }
+        if (parts.length > 0) return parts.join(' • ');
+        return `${sign}${formatNumber(diff)} ${unit}`;
+      }
+
+      if (h.satuan === 'pak') {
+        const calcReq = computeTotals(h);
+        const reqPak = Number(h.jumlahSatuan) || 0;
+        const reqPcs = calcReq.totalPcs;
+
+        let actPak = null;
+        let actPcs = Number(h.jumlahDatangPcs) || 0;
+
+        if (h.actualSpec) {
+          const calcAct = computeTotals(h.actualSpec);
+          actPak = Number(h.actualSpec.jumlahSatuan) || 0;
+          if (calcAct.hasPcsInfo) actPcs = calcAct.totalPcs;
+        } else if (h.status === 'tidak_datang') {
+          actPak = 0;
+          actPcs = 0;
+        } else if (h.isiPerPak) {
+          actPak = actPcs / h.isiPerPak;
+        }
+
+        const fmtSigned = (val) => {
+          const s = val > 0 ? '+' : '';
+          return s + (Number.isInteger(val) ? formatNumber(val) : val.toFixed(1).replace('.', ','));
+        };
+
+        const parts = [];
+        if (actPak !== null) {
+          parts.push(`${fmtSigned(actPak - reqPak)} pak`);
+        }
+        if (reqPcs !== null) {
+          parts.push(`${fmtSigned(actPcs - reqPcs)} pcs`);
+        }
+        if (parts.length > 0) return parts.join(' • ');
+        return `${sign}${formatNumber(diff)} ${unit}`;
+      }
+
+      return `${sign}${formatNumber(diff)} ${unit}`;
+    }
+
+    let activeQuickDate = 'all';
+
+    function parseHistoryDate(str) {
+      if (!str) return null;
+      const months = {
+        Jan: 0, Feb: 1, Mar: 2, Apr: 3, Mei: 4, Jun: 5,
+        Jul: 6, Agu: 7, Sep: 8, Okt: 9, Nov: 10, Des: 11,
+      };
+      const match = String(str).trim().match(/^(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})/);
+      if (!match) return null;
+      const day = parseInt(match[1], 10);
+      const month = months[match[2]];
+      const year = parseInt(match[3], 10);
+      if (month === undefined) return null;
+      return new Date(year, month, day);
+    }
+
+    function toDateInputValue(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function getMonthGroupKey(dateObj) {
+      if (!dateObj) return 'unknown';
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      return `${y}-${m}`;
+    }
+
+    function getMonthGroupLabel(dateObj) {
+      if (!dateObj) return 'Tanggal Tidak Diketahui';
+      const months = [
+        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
+      ];
+      return `${months[dateObj.getMonth()]} ${dateObj.getFullYear()}`;
+    }
+
+    function updateQuickDateButtons() {
+      const map = {
+        all: 'qdate-all',
+        today: 'qdate-today',
+        '7d': 'qdate-7d',
+        month: 'qdate-month',
+      };
+      Object.entries(map).forEach(([key, id]) => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        if (activeQuickDate === key) {
+          btn.className = 'hist-qdate px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white transition';
+        } else {
+          btn.className = 'hist-qdate hist-qdate-inactive px-3 py-1.5 rounded-lg text-xs font-semibold transition';
+        }
+      });
+    }
+
+    function applyHistoryQuickDate(preset) {
+      activeQuickDate = preset;
+      const now = new Date();
+      const fromEl = document.getElementById('hist-date-from');
+      const toEl = document.getElementById('hist-date-to');
+
+      if (preset === 'all') {
+        fromEl.value = '';
+        toEl.value = '';
+      } else if (preset === 'today') {
+        const todayStr = toDateInputValue(now);
+        fromEl.value = todayStr;
+        toEl.value = todayStr;
+      } else if (preset === '7d') {
+        const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6);
+        fromEl.value = toDateInputValue(start);
+        toEl.value = toDateInputValue(now);
+      } else if (preset === 'month') {
+        const start = new Date(now.getFullYear(), now.getMonth(), 1);
+        fromEl.value = toDateInputValue(start);
+        toEl.value = toDateInputValue(now);
+      }
+      updateQuickDateButtons();
+      renderHistory();
+    }
+
+    function onManualDateChange() {
+      activeQuickDate = 'custom';
+      updateQuickDateButtons();
+      renderHistory();
+    }
+
+    function resetHistoryFilters() {
+      document.getElementById('hist-search').value = '';
+      document.getElementById('hist-filter-status').value = 'Semua';
+      document.getElementById('hist-filter-tujuan').value = 'Semua';
+      document.getElementById('hist-date-basis').value = 'terima';
+      activeQuickDate = 'all';
+      document.getElementById('hist-date-from').value = '';
+      document.getElementById('hist-date-to').value = '';
+      updateQuickDateButtons();
+      renderHistory();
+    }
+
+    function getFilteredHistoryItems() {
+      const search = document.getElementById('hist-search').value.trim().toLowerCase();
+      const filterStatus = document.getElementById('hist-filter-status').value;
+      const filterTujuan = document.getElementById('hist-filter-tujuan').value;
+      const basis = document.getElementById('hist-date-basis').value;
+      const fromVal = document.getElementById('hist-date-from').value;
+      const toVal = document.getElementById('hist-date-to').value;
+
+      const fromDate = fromVal ? new Date(fromVal + 'T00:00:00') : null;
+      const toDate = toVal ? new Date(toVal + 'T23:59:59') : null;
+
+      return historyItems.filter(h => {
+        const matchSearch =
+          !search ||
+          h.namaBarang.toLowerCase().includes(search) ||
+          h.noPermintaan.toLowerCase().includes(search);
+        const matchStatus = filterStatus === 'Semua' || h.status === filterStatus;
+        const matchTujuan = filterTujuan === 'Semua' || h.tujuan === filterTujuan;
+
+        let matchDate = true;
+        if (fromDate || toDate) {
+          const rawStr = basis === 'pesan' ? h.tanggalPesan : h.tanggalTerima;
+          const d = parseHistoryDate(rawStr);
+          if (!d) {
+            matchDate = false;
+          } else {
+            if (fromDate && d < fromDate) matchDate = false;
+            if (toDate && d > toDate) matchDate = false;
+          }
+        }
+        return matchSearch && matchStatus && matchTujuan && matchDate;
+      });
+    }
+
+    function renderHistory() {
+      const filtered = getFilteredHistoryItems();
+
+      const total = filtered.length;
+      const sesuai = filtered.filter(h => h.status === 'sesuai').length;
+      const sebagian = filtered.filter(h => h.status === 'sebagian').length;
+      const tidakDatang = filtered.filter(h => h.status === 'tidak_datang').length;
+
+      document.getElementById('history-stats').innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <p class="text-xs font-medium text-slate-500">Total Selesai Dicek</p>
+          <p class="text-2xl font-bold text-slate-900 mt-1">${formatNumber(total)}</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-emerald-200 p-4 shadow-sm">
+          <p class="text-xs font-medium text-emerald-700">Barang Sesuai</p>
+          <p class="text-2xl font-bold text-emerald-700 mt-1">${formatNumber(sesuai)}</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-amber-200 p-4 shadow-sm">
+          <p class="text-xs font-medium text-amber-700">Kurang / Tidak Sesuai</p>
+          <p class="text-2xl font-bold text-amber-600 mt-1">${formatNumber(sebagian)}</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-red-200 p-4 shadow-sm">
+          <p class="text-xs font-medium text-red-700">Tidak Datang</p>
+          <p class="text-2xl font-bold text-red-600 mt-1">${formatNumber(tidakDatang)}</p>
+        </div>
+      `;
+
+      const container = document.getElementById('history-container');
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="p-10 text-center space-y-2">
+            <p class="text-sm font-medium text-slate-600">Tidak ada data riwayat yang cocok dengan filter.</p>
+            <button type="button" onclick="resetHistoryFilters()" class="text-xs font-semibold text-blue-600 hover:underline">Reset Filter</button>
+          </div>
+        `;
+        return;
+      }
+
+      const basis = document.getElementById('hist-date-basis').value;
+      const groups = [];
+      const groupMap = new Map();
+
+      filtered.forEach(h => {
+        const d = parseHistoryDate(basis === 'pesan' ? h.tanggalPesan : h.tanggalTerima);
+        const key = getMonthGroupKey(d);
+        if (!groupMap.has(key)) {
+          const g = { key, label: getMonthGroupLabel(d), items: [] };
+          groupMap.set(key, g);
+          groups.push(g);
+        }
+        groupMap.get(key).items.push(h);
+      });
+
+      const sectionsHtml = groups.map(group => {
+        const cardsHtml = `
+          <div class="lg:hidden divide-y divide-slate-200">
+            ${group.items.map(h => {
+              const unit = h.unitLabel || getUnitForIncoming(h);
+              const noteText = h.catatanTerima || h.catatanPesan || '';
+              const selisihColor = h.selisihPcs < 0 ? 'text-red-600 bg-red-50 border-red-200' : h.selisihPcs > 0 ? 'text-blue-600 bg-blue-50 border-blue-200' : 'text-emerald-700 bg-emerald-50 border-emerald-200';
+              return `
+              <div class="p-4 space-y-3 hover:bg-slate-50/50 transition">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="font-semibold text-slate-900 text-sm leading-snug">${escapeHtml(h.namaBarang)}</div>
+                    <div class="flex items-center flex-wrap gap-1.5 mt-1">
+                      <span class="font-mono text-[11px] text-slate-500">${escapeHtml(h.noPermintaan)}</span>
+                      <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded ${
+                        h.tujuan === 'Gudang' ? 'bg-slate-800 text-white' : 'bg-blue-100 text-blue-800'
+                      }">${escapeHtml(h.tujuan)}</span>
+                    </div>
+                  </div>
+                  <div class="shrink-0">${getStatusBadge(h.status)}</div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 text-[11px] text-slate-600 bg-slate-50 rounded-xl p-2.5 border border-slate-100">
+                  <div>
+                    <span class="block text-slate-400">Tanggal Pesan</span>
+                    <span class="font-medium text-slate-700">${escapeHtml(h.tanggalPesan)}</span>
+                  </div>
+                  <div>
+                    <span class="block text-slate-400">Tanggal Terima</span>
+                    <span class="font-medium text-slate-700">${escapeHtml(h.tanggalTerima)}</span>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2 text-xs">
+                  <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+                    <span class="block text-[10px] font-medium text-slate-500 uppercase">Diminta</span>
+                    <div class="font-bold text-slate-900 mt-0.5">${formatNumber(h.totalDimintaPcs)} ${unit}</div>
+                    <div class="text-[10px] text-slate-600 mt-0.5 leading-tight">${escapeHtml(formatHistoryRequestedDetail(h))}</div>
+                  </div>
+                  <div class="bg-blue-50/60 border border-blue-200 rounded-xl p-2.5">
+                    <span class="block text-[10px] font-medium text-blue-700 uppercase">Datang</span>
+                    <div class="font-bold text-slate-900 mt-0.5">${formatNumber(h.jumlahDatangPcs)} ${unit}</div>
+                    <div class="text-[10px] text-slate-600 mt-0.5 leading-tight">${escapeHtml(formatHistoryIncomingDetail(h))}</div>
+                  </div>
+                  <div class="border rounded-xl p-2.5 ${selisihColor}">
+                    <span class="block text-[10px] font-medium uppercase opacity-80">Selisih</span>
+                    <div class="font-bold mt-0.5">${h.selisihPcs > 0 ? '+' : ''}${formatNumber(h.selisihPcs)} ${unit}</div>
+                    <div class="text-[10px] opacity-80 mt-0.5 leading-tight">${escapeHtml(formatHistoryDiffDetail(h))}</div>
+                  </div>
+                </div>
+
+                ${noteText ? `
+                  <div class="text-xs text-slate-600 bg-slate-50 rounded-lg px-2.5 py-2 border border-slate-100">
+                    <span class="font-semibold text-slate-700">Catatan:</span> ${escapeHtml(noteText)}
+                  </div>
+                ` : ''}
+                <div class="flex items-center justify-end gap-2 pt-1">
+                  <button type="button" onclick="openHistoryDetailModal('${h.id}')" class="text-xs font-semibold text-blue-600 hover:text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 px-3 py-1.5 rounded-lg transition">
+                    Lihat Rincian
+                  </button>
+                </div>
+              </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+
+        const tableHtml = `
+          <div class="hidden lg:block">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50/70 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                  <th class="px-4 py-2.5">Barang & Tujuan</th>
+                  <th class="px-3 py-2.5">Tanggal Pesan / Terima</th>
+                  <th class="px-3 py-2.5 text-right">Diminta</th>
+                  <th class="px-3 py-2.5 text-right">Datang</th>
+                  <th class="px-3 py-2.5 text-right">Selisih</th>
+                  <th class="px-3 py-2.5">Status</th>
+                  <th class="px-4 py-2.5">Catatan</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-sm">
+                ${group.items.map(h => {
+                  const unit = h.unitLabel || getUnitForIncoming(h);
+                  return `
+                  <tr class="hover:bg-slate-50/70 transition">
+                    <td class="px-4 py-3.5 align-top">
+                      <div class="font-semibold text-slate-900">${escapeHtml(h.namaBarang)}</div>
+                      <div class="flex items-center flex-wrap gap-1.5 mt-1">
+                        <span class="font-mono text-[11px] text-slate-500">${escapeHtml(h.noPermintaan)}</span>
+                        <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded ${
+                          h.tujuan === 'Gudang' ? 'bg-slate-800 text-white' : 'bg-blue-100 text-blue-800'
+                        }">${escapeHtml(h.tujuan)}</span>
+                      </div>
+                    </td>
+                    <td class="px-3 py-3.5 align-top text-xs text-slate-600 whitespace-nowrap">
+                      <div><span class="text-slate-400">Pesan:</span> ${escapeHtml(h.tanggalPesan)}</div>
+                      <div class="mt-0.5"><span class="text-slate-400">Terima:</span> ${escapeHtml(h.tanggalTerima)}</div>
+                    </td>
+                    <td class="px-3 py-3.5 align-top text-right whitespace-nowrap">
+                      <div class="font-semibold text-slate-900">${formatNumber(h.totalDimintaPcs)} ${unit}</div>
+                      <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(formatHistoryRequestedDetail(h))}</div>
+                    </td>
+                    <td class="px-3 py-3.5 align-top text-right whitespace-nowrap">
+                      <div class="font-semibold text-slate-900">${formatNumber(h.jumlahDatangPcs)} ${unit}</div>
+                      <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(formatHistoryIncomingDetail(h))}</div>
+                    </td>
+                    <td class="px-3 py-3.5 align-top text-right whitespace-nowrap ${
+                      h.selisihPcs < 0 ? 'text-red-600' : h.selisihPcs > 0 ? 'text-blue-600' : 'text-emerald-600'
+                    }">
+                      <div class="font-semibold">${h.selisihPcs > 0 ? '+' : ''}${formatNumber(h.selisihPcs)} ${unit}</div>
+                      <div class="text-[11px] opacity-80 mt-0.5 font-normal">${escapeHtml(formatHistoryDiffDetail(h))}</div>
+                    </td>
+                    <td class="px-3 py-3.5 align-top">${getStatusBadge(h.status)}</td>
+                    <td class="px-4 py-3.5 align-top text-xs text-slate-600 max-w-[200px]">
+                      <div class="line-clamp-2">${h.catatanTerima ? escapeHtml(h.catatanTerima) : (h.catatanPesan ? escapeHtml(h.catatanPesan) : '<span class="text-slate-400">-</span>')}</div>
+                      <button type="button" onclick="openHistoryDetailModal('${h.id}')" class="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-blue-600 hover:text-blue-700 hover:underline">
+                        Lihat Rincian →
+                      </button>
+                    </td>
+                  </tr>
+                `;}).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+
+        return `
+          <div>
+            <div class="bg-slate-100/90 border-y border-slate-200 px-4 py-2 flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-800 uppercase tracking-wide">${escapeHtml(group.label)}</span>
+              <span class="text-[11px] font-semibold text-slate-600 bg-white border border-slate-200 px-2 py-0.5 rounded-full">${group.items.length} item</span>
+            </div>
+            ${cardsHtml}
+            ${tableHtml}
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = `<div class="divide-y divide-slate-200">${sectionsHtml}</div>`;
+    }
+
+    function exportHistoryCSV() {
+      const exportRows = getFilteredHistoryItems();
+      if (exportRows.length === 0) {
+        showToast('Tidak ada data riwayat sesuai filter untuk diekspor.', 'warning');
+        return;
+      }
+
+      const headers = [
+        'No Permintaan',
+        'Nama Barang',
+        'Tujuan',
+        'Tanggal Pesan',
+        'Tanggal Terima',
+        'Satuan Asli',
+        'Jumlah Diminta',
+        'Jumlah Datang',
+        'Selisih',
+        'Status',
+        'Catatan Penerimaan',
+      ];
+
+      const statusLabel = {
+        sesuai: 'Sesuai',
+        sebagian: 'Tidak Sesuai / Sebagian',
+        tidak_datang: 'Tidak Datang',
+      };
+
+      const rows = exportRows.map(h => {
+        const unit = h.unitLabel || getUnitForIncoming(h);
+        let satuanAsliText = `${h.jumlahSatuan} pcs`;
+        if (h.satuan === 'pak') {
+          satuanAsliText = h.isiPerPak ? `${h.jumlahSatuan} pak (${h.isiPerPak} pcs/pak)` : `${h.jumlahSatuan} pak (isi tidak diketahui)`;
+        } else if (h.satuan === 'dus') {
+          if ((h.dusMode || 'pak_pcs') === 'direct_pcs') {
+            satuanAsliText = h.pcsPerDus ? `${h.jumlahSatuan} dus (${h.pcsPerDus} pcs/dus)` : `${h.jumlahSatuan} dus (isi tidak diketahui)`;
+          } else {
+            const spec = [];
+            if (h.pakPerDus) spec.push(`${h.pakPerDus} pak/dus`);
+            if (h.pcsPerPak) spec.push(`${h.pcsPerPak} pcs/pak`);
+            satuanAsliText = spec.length > 0 ? `${h.jumlahSatuan} dus (${spec.join(', ')})` : `${h.jumlahSatuan} dus (isi tidak diketahui)`;
+          }
+        }
+
+        return [
+          h.noPermintaan,
+          h.namaBarang,
+          h.tujuan,
+          h.tanggalPesan,
+          h.tanggalTerima,
+          satuanAsliText,
+          `${h.totalDimintaPcs} ${unit}`,
+          `${h.jumlahDatangPcs} ${unit}`,
+          `${h.selisihPcs} ${unit}`,
+          statusLabel[h.status] || h.status,
+          h.catatanTerima || h.catatanPesan || '',
+        ];
+      });
+
+      const csvContent = [headers, ...rows]
+        .map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+        .join('\n');
+
+      const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `riwayat-permintaan-barang-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('File CSV berhasil diunduh.', 'success');
+    }
+
+    function updateLiveClock() {
+      const el = document.getElementById('live-clock');
+      if (!el) return;
+      const now = new Date();
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      const d = now.getDate().toString().padStart(2, '0');
+      const m = months[now.getMonth()];
+      const y = now.getFullYear();
+      const hh = now.getHours().toString().padStart(2, '0');
+      const mm = now.getMinutes().toString().padStart(2, '0');
+      el.innerHTML = `${d} ${m} ${y}, ${hh}<span class="clock-colon">:</span>${mm}`;
+    }
+
+
+    const WA_AUTO_KEY = 'request_v12_auto_wa';
+
+    function isAutoWaEnabled() {
+      return localStorage.getItem(WA_AUTO_KEY) === '1';
+    }
+
+    function updateAutoWaButton() {
+      const btn = document.getElementById('btn-wa-auto');
+      const knob = document.getElementById('autowa-toggle-knob');
+      const lbl = document.getElementById('autowa-status-label');
+      if (!btn || !knob) return;
+      const enabled = isAutoWaEnabled();
+      btn.classList.toggle('bg-emerald-600', enabled);
+      btn.classList.toggle('bg-slate-300', !enabled);
+      knob.classList.toggle('translate-x-6', enabled);
+      knob.classList.toggle('translate-x-1', !enabled);
+      if (lbl) lbl.textContent = enabled ? 'Aktif (kirim otomatis)' : 'Nonaktif';
+    }
+
+    function toggleAutoWaPrompt() {
+      const next = !isAutoWaEnabled();
+      localStorage.setItem(WA_AUTO_KEY, next ? '1' : '0');
+      updateAutoWaButton();
+      showToast(
+        next
+          ? 'Auto-WA aktif: setiap konfirmasi barang datang akan menawarkan/membuka WA.'
+          : 'Auto-WA dimatikan. Anda tetap bisa klik "Kirim Rekap WA".',
+        'info'
+      );
+    }
+
+    function formatIncomingHistoryWA(entry) {
+      const statusText =
+        entry.status === 'sesuai'
+          ? 'SESUAI / LENGKAP'
+          : entry.status === 'sebagian'
+          ? 'TIDAK SESUAI / SEBAGIAN'
+          : 'TIDAK DATANG';
+      const unit = entry.unitLabel || getUnitForIncoming(entry);
+      const diffSign = entry.selisihPcs > 0 ? '+' : '';
+      const lines = [
+        '*ARSIP BARANG DATANG (REQUEST v1.1)*',
+        `No REQ: ${entry.noPermintaan}`,
+        `Barang: *${entry.namaBarang}*`,
+        `Tujuan: ${entry.tujuan}`,
+        `Status: *${statusText}*`,
+        `Diminta: ${formatNumber(entry.totalDimintaPcs)} ${unit}`,
+        `Datang: ${formatNumber(entry.jumlahDatangPcs)} ${unit}`,
+        `Selisih: ${diffSign}${formatNumber(entry.selisihPcs)} ${unit}`,
+        `Tgl Pesan: ${entry.tanggalPesan}`,
+        `Tgl Terima: ${entry.tanggalTerima}`,
+      ];
+      if (entry.catatanTerima) {
+        lines.push(`Catatan: _${entry.catatanTerima}_`);
+      }
+      return lines.join('\n');
+    }
+
+    function openWhatsAppText(message) {
+      const url = `https://wa.me/?text=${encodeURIComponent(message)}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    function shareFilteredHistoryToWhatsApp() {
+      const items = getFilteredHistoryItems();
+      if (items.length === 0) {
+        showToast('Tidak ada data riwayat sesuai filter untuk dikirim ke WA.', 'warning');
+        return;
+      }
+      const statusLabel = {
+        sesuai: 'Sesuai',
+        sebagian: 'Tidak Sesuai',
+        tidak_datang: 'Tidak Datang',
+      };
+      const lines = [
+        '*REKAP RIWAYAT BARANG DATANG (REQUEST v1.1)*',
+        `Total Item: ${items.length}`,
+        '──────────────────',
+        '',
+      ];
+      items.slice(0, 30).forEach((h, i) => {
+        const unit = h.unitLabel || getUnitForIncoming(h);
+        const diffSign = h.selisihPcs > 0 ? '+' : '';
+        lines.push(`${i + 1}. *${h.namaBarang}* (${h.tujuan})`);
+        lines.push(`   • Status: ${statusLabel[h.status] || h.status}`);
+        lines.push(`   • Diminta: ${formatNumber(h.totalDimintaPcs)} ${unit}`);
+        lines.push(`   • Datang: ${formatNumber(h.jumlahDatangPcs)} ${unit} (Selisih: ${diffSign}${formatNumber(h.selisihPcs)} ${unit})`);
+        lines.push(`   • Terima: ${h.tanggalTerima}`);
+        if (i < Math.min(items.length, 30) - 1) {
+          lines.push('');
+        }
+      });
+      if (items.length > 30) {
+        lines.push('');
+        lines.push(`...dan ${items.length - 30} item lainnya (gunakan Export CSV untuk rekap penuh).`);
+      }
+      openWhatsAppText(lines.join('\n'));
+      showToast('Membuka WhatsApp dengan rekap riwayat...', 'success');
+    }
+
+
+    const THEME_STORAGE_KEY = 'request_v13_theme';
+
+    function applyTheme(mode) {
+      const isDark = mode === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+      const btn = document.getElementById('theme-toggle-btn');
+      const knob = document.getElementById('theme-toggle-knob');
+      const lbl = document.getElementById('theme-status-label');
+      if (btn && knob) {
+        btn.classList.toggle('bg-blue-600', isDark);
+        btn.classList.toggle('bg-slate-300', !isDark);
+        knob.classList.toggle('translate-x-6', isDark);
+        knob.classList.toggle('translate-x-1', !isDark);
+      }
+      if (lbl) lbl.textContent = isDark ? 'Mode Gelap aktif' : 'Mode Terang aktif';
+    }
+
+    function initTheme() {
+      const saved = localStorage.getItem(THEME_STORAGE_KEY);
+      applyTheme(saved === 'dark' ? 'dark' : 'light');
+    }
+
+    function toggleThemeMode() {
+      const next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
+      localStorage.setItem(THEME_STORAGE_KEY, next);
+      applyTheme(next);
+      showToast(next === 'dark' ? 'Dark Mode diaktifkan.' : 'Light Mode diaktifkan.', 'info');
+    }
+
+    function toggleMenuDrawer(e) {
+      if (e) e.stopPropagation();
+      const panel = document.getElementById('menu-drawer-panel');
+      const backdrop = document.getElementById('menu-drawer-backdrop');
+      const isHidden = panel.classList.contains('hidden');
+      panel.classList.toggle('hidden', !isHidden);
+      backdrop.classList.toggle('hidden', !isHidden);
+    }
+
+    function closeMenuDrawer() {
+      document.getElementById('menu-drawer-panel')?.classList.add('hidden');
+      document.getElementById('menu-drawer-backdrop')?.classList.add('hidden');
+    }
+
+    function openHistoryDetailModal(id) {
+      const h = historyItems.find(x => x.id === id);
+      if (!h) return;
+      const unit = h.unitLabel || getUnitForIncoming(h);
+      const diffSign = h.selisihPcs > 0 ? '+' : '';
+      const diffBadgeClass =
+        h.selisihPcs < 0
+          ? 'text-red-700 bg-red-50 border-red-200'
+          : h.selisihPcs > 0
+          ? 'text-blue-700 bg-blue-50 border-blue-200'
+          : 'text-emerald-700 bg-emerald-50 border-emerald-200';
+
+      document.getElementById('hd-subtitle').textContent = `${h.noPermintaan} • ${h.tujuan}`;
+      document.getElementById('hd-body').innerHTML = `
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <h4 class="text-lg font-bold text-slate-900 leading-snug">${escapeHtml(h.namaBarang)}</h4>
+            <p class="text-xs text-slate-500 mt-1">Satuan input: <span class="font-semibold uppercase">${escapeHtml(getSatuanLabel(h.satuan))}</span></p>
+          </div>
+          ${getStatusBadge(h.status)}
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 text-xs bg-slate-50 border border-slate-200 rounded-xl p-3">
+          <div>
+            <span class="block text-slate-500">Tanggal Pesan</span>
+            <span class="font-semibold text-slate-900 mt-0.5 block">${escapeHtml(h.tanggalPesan)}</span>
+          </div>
+          <div>
+            <span class="block text-slate-500">Tanggal Terima</span>
+            <span class="font-semibold text-slate-900 mt-0.5 block">${escapeHtml(h.tanggalTerima)}</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+            <span class="block text-[10px] font-semibold text-slate-500 uppercase">Diminta</span>
+            <div class="text-base font-bold text-slate-900 mt-0.5">${formatNumber(h.totalDimintaPcs)} ${unit}</div>
+            <div class="text-[11px] text-slate-600 mt-1">${escapeHtml(formatHistoryRequestedDetail(h))}</div>
+          </div>
+          <div class="bg-blue-50 border border-blue-200 rounded-xl p-3">
+            <span class="block text-[10px] font-semibold text-blue-700 uppercase">Datang</span>
+            <div class="text-base font-bold text-slate-900 mt-0.5">${formatNumber(h.jumlahDatangPcs)} ${unit}</div>
+            <div class="text-[11px] text-slate-600 mt-1">${escapeHtml(formatHistoryIncomingDetail(h))}</div>
+          </div>
+          <div class="border rounded-xl p-3 ${diffBadgeClass}">
+            <span class="block text-[10px] font-semibold uppercase opacity-80">Selisih</span>
+            <div class="text-base font-bold mt-0.5">${diffSign}${formatNumber(h.selisihPcs)} ${unit}</div>
+            <div class="text-[11px] opacity-90 mt-1">${escapeHtml(formatHistoryDiffDetail(h))}</div>
+          </div>
+        </div>
+
+        <div class="space-y-2 text-xs">
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+            <span class="font-semibold text-slate-700 block mb-0.5">Catatan Permintaan</span>
+            <p class="text-slate-600">${h.catatanPesan ? escapeHtml(h.catatanPesan) : '<span class="italic text-slate-400">Tidak ada catatan.</span>'}</p>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+            <span class="font-semibold text-slate-700 block mb-0.5">Catatan Penerimaan</span>
+            <p class="text-slate-600">${h.catatanTerima ? escapeHtml(h.catatanTerima) : '<span class="italic text-slate-400">Tidak ada catatan.</span>'}</p>
+          </div>
+        </div>
+      `;
+
+      const waBtn = document.getElementById('hd-wa-btn');
+      waBtn.onclick = () => openWhatsAppText(formatIncomingHistoryWA(h));
+      document.getElementById('history-detail-modal').classList.remove('hidden');
+    }
+
+    function closeHistoryDetailModal() {
+      document.getElementById('history-detail-modal')?.classList.add('hidden');
+    }
+
+    function renderAll() {
+      renderNav();
+      renderDraft();
+      renderRequests();
+      renderIncoming();
+      renderHistory();
+    }
+
+
+    const APP_UPDATE_STORAGE_KEY = 'logistok_custom_app_html_v1';
+    const APP_UPDATE_META_KEY = 'logistok_custom_app_meta_v1';
+    const APP_UPDATE_PENDING_KEY = 'logistok_pending_app_html_v1';
+    const APP_UPDATE_PENDING_META_KEY = 'logistok_pending_app_meta_v1';
+    const APP_UPDATE_APPLIED_FLAG = 'logistok_update_just_applied_v1';
+    const APP_UPDATE_SAFE_MODE_KEY = 'logistok_safe_mode_v1';
+
+    function isValidHtmlDocument(htmlStr) {
+      if (!htmlStr || typeof htmlStr !== 'string') return false;
+      const trimmed = htmlStr.trim();
+      if (trimmed.length < 500 || trimmed.length > 4 * 1024 * 1024) return false;
+      const lower = trimmed.toLowerCase();
+      const hasDoc = lower.includes('<!doctype html') || lower.includes('<html');
+      const hasBody = lower.includes('<body') || lower.includes('<main') || lower.includes('<script');
+      const hasClosing = lower.includes('</html>') || lower.includes('</body>');
+      return hasDoc && hasBody && hasClosing;
+    }
+
+    function sanitizeAndNormalizeHtml(htmlStr) {
+      return htmlStr
+        .replace(/\(function\s+bootstrapUploadedApp\(\)\s*\{[\s\S]*?\}\)\(\);?/g, '')
+        .replace(/window\.__REQUEST_APP_UPDATED_BOOTED__\s*=\s*true;?/g, '');
+    }
+
+    function getDeviceProfile() {
+      const w = window.innerWidth || screen.width || 390;
+      const h = window.innerHeight || screen.height || 844;
+      const dpr = window.devicePixelRatio || 1;
+      let category = 'HP Standar';
+      if (w < 360) category = 'HP Kecil / Compact';
+      else if (w <= 430) category = 'HP Layar Lebar';
+      else if (w < 768) category = 'Phablet / Landscape';
+      else if (w < 1024) category = 'Tablet';
+      else category = 'Desktop';
+      return { width: w, height: h, dpr, category };
+    }
+
+    function applyAdaptiveViewportProfile() {
+      const profile = getDeviceProfile();
+      document.documentElement.setAttribute('data-device-class', profile.category);
+      const badge = document.getElementById('device-profile-badge');
+      if (badge) {
+        badge.textContent = `${profile.category} (${profile.width}×${profile.height}px, @${profile.dpr.toFixed(1)}x)`;
+      }
+    }
+
+    (function bootstrapUploadedAppSafe() {
+      try {
+        if (sessionStorage.getItem(APP_UPDATE_SAFE_MODE_KEY) === '1') return;
+        if (sessionStorage.getItem(APP_UPDATE_APPLIED_FLAG) === '1') {
+          sessionStorage.removeItem(APP_UPDATE_APPLIED_FLAG);
+          return;
+        }
+        const savedHtml = localStorage.getItem(APP_UPDATE_STORAGE_KEY);
+        if (!savedHtml) return;
+        if (!isValidHtmlDocument(savedHtml)) {
+          localStorage.removeItem(APP_UPDATE_STORAGE_KEY);
+          localStorage.removeItem(APP_UPDATE_META_KEY);
+          return;
+        }
+        const cleanHtml = sanitizeAndNormalizeHtml(savedHtml);
+        if (window.__REQUEST_APP_SWAPPED__) return;
+        window.__REQUEST_APP_SWAPPED__ = true;
+        sessionStorage.setItem(APP_UPDATE_APPLIED_FLAG, '1');
+
+        const highestId = setTimeout(() => {}, 0);
+        for (let i = 0; i < highestId; i++) clearInterval(i);
+
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(cleanHtml, 'text/html');
+        if (doc && doc.body && doc.body.children.length > 0) {
+          document.documentElement.innerHTML = doc.documentElement.innerHTML;
+          const scripts = Array.from(document.querySelectorAll('script'));
+          scripts.forEach(oldScript => {
+            const s = document.createElement('script');
+            Array.from(oldScript.attributes).forEach(attr => s.setAttribute(attr.name, attr.value));
+            if (oldScript.src) {
+              s.src = oldScript.src;
+            } else {
+              s.textContent = oldScript.textContent;
+            }
+            oldScript.parentNode.replaceChild(s, oldScript);
+          });
+        }
+      } catch (e) {
+        console.error('Safe update loader fallback:', e);
+        sessionStorage.setItem(APP_UPDATE_SAFE_MODE_KEY, '1');
+      }
+    })();
+
+    function openUpdateAppModal() {
+      applyAdaptiveViewportProfile();
+      const statusBox = document.getElementById('update-app-status');
+      const statusText = document.getElementById('update-app-status-text');
+      const refreshBtn = document.getElementById('btn-refresh-new-app');
+      const input = document.getElementById('update-html-input');
+      if (input) input.value = '';
+
+      const pendingMetaRaw = localStorage.getItem(APP_UPDATE_PENDING_META_KEY);
+      const savedMetaRaw = localStorage.getItem(APP_UPDATE_META_KEY);
+
+      if (statusBox && statusText && refreshBtn) {
+        if (pendingMetaRaw && localStorage.getItem(APP_UPDATE_PENDING_KEY)) {
+          try {
+            const meta = JSON.parse(pendingMetaRaw);
+            statusBox.className = 'p-3.5 rounded-xl border border-amber-200 bg-amber-50 text-amber-900 text-xs space-y-2';
+            statusText.textContent = `Siap dipasang (staging): ${meta.name} (${meta.updatedAt}). Klik tombol di bawah untuk mengganti versi aktif.`;
+            refreshBtn.classList.remove('hidden');
+          } catch (_) {
+            statusBox.classList.add('hidden');
+          }
+        } else if (savedMetaRaw && localStorage.getItem(APP_UPDATE_STORAGE_KEY)) {
+          try {
+            const meta = JSON.parse(savedMetaRaw);
+            statusBox.className = 'p-3.5 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-800 text-xs space-y-2';
+            statusText.textContent = `Versi aktif tersimpan: ${meta.name} (${meta.updatedAt})`;
+            refreshBtn.classList.add('hidden');
+          } catch (_) {
+            statusBox.classList.add('hidden');
+          }
+        } else {
+          statusBox.classList.add('hidden');
+          refreshBtn.classList.add('hidden');
+        }
+      }
+      document.getElementById('update-app-modal')?.classList.remove('hidden');
+    }
+
+    function closeUpdateAppModal() {
+      document.getElementById('update-app-modal')?.classList.add('hidden');
+    }
+
+    function handleAppUpdateFile(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      if (!/\.html?$/i.test(file.name)) {
+        showToast('File harus berformat .html atau .htm', 'warning');
+        return;
+      }
+      if (file.size > 4 * 1024 * 1024) {
+        showToast('Ukuran file terlalu besar (maksimal 4 MB).', 'warning');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const rawContent = String(e.target.result || '');
+        if (!isValidHtmlDocument(rawContent)) {
+          showToast('File HTML tidak valid atau terpotong. Update dibatalkan agar aplikasi tetap aman.', 'error');
+          return;
+        }
+        const cleanContent = sanitizeAndNormalizeHtml(rawContent);
+        try {
+          localStorage.setItem(APP_UPDATE_PENDING_KEY, cleanContent);
+          localStorage.setItem(APP_UPDATE_PENDING_META_KEY, JSON.stringify({
+            name: file.name,
+            size: file.size,
+            updatedAt: formatDateTimeID(new Date()),
+          }));
+          const statusBox = document.getElementById('update-app-status');
+          const statusText = document.getElementById('update-app-status-text');
+          const refreshBtn = document.getElementById('btn-refresh-new-app');
+          if (statusBox && statusText && refreshBtn) {
+            statusBox.className = 'p-3.5 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-800 text-xs space-y-2';
+            statusText.textContent = `Validasi sukses: "${file.name}" (${(file.size / 1024).toFixed(1)} KB). Siap dipasang tanpa menumpuk HTML.`;
+            refreshBtn.classList.remove('hidden');
+          }
+          showToast(`File "${file.name}" siap dipasang.`, 'success');
+        } catch (err) {
+          console.error(err);
+          showToast('Gagal menyimpan staging update (penyimpanan penuh). Hapus cache update lama dulu.', 'error');
+        }
+      };
+      reader.onerror = function() {
+        showToast('Gagal membaca file HTML.', 'error');
+      };
+      reader.readAsText(file, 'utf-8');
+    }
+
+    function applyAppUpdateAndRefresh() {
+      const pendingHtml = localStorage.getItem(APP_UPDATE_PENDING_KEY);
+      const pendingMeta = localStorage.getItem(APP_UPDATE_PENDING_META_KEY);
+      if (!pendingHtml || !isValidHtmlDocument(pendingHtml)) {
+        showToast('Tidak ada file update valid di staging.', 'warning');
+        return;
+      }
+      try {
+        localStorage.setItem(APP_UPDATE_STORAGE_KEY, pendingHtml);
+        if (pendingMeta) localStorage.setItem(APP_UPDATE_META_KEY, pendingMeta);
+        localStorage.removeItem(APP_UPDATE_PENDING_KEY);
+        localStorage.removeItem(APP_UPDATE_PENDING_META_KEY);
+        sessionStorage.removeItem(APP_UPDATE_SAFE_MODE_KEY);
+        sessionStorage.setItem(APP_UPDATE_APPLIED_FLAG, '1');
+        window.location.reload();
+      } catch (err) {
+        console.error(err);
+        showToast('Gagal menerapkan update.', 'error');
+      }
+    }
+
+    function clearSavedAppUpdate() {
+      localStorage.removeItem(APP_UPDATE_STORAGE_KEY);
+      localStorage.removeItem(APP_UPDATE_META_KEY);
+      localStorage.removeItem(APP_UPDATE_PENDING_KEY);
+      localStorage.removeItem(APP_UPDATE_PENDING_META_KEY);
+      sessionStorage.removeItem(APP_UPDATE_SAFE_MODE_KEY);
+      sessionStorage.removeItem(APP_UPDATE_APPLIED_FLAG);
+      const statusBox = document.getElementById('update-app-status');
+      const refreshBtn = document.getElementById('btn-refresh-new-app');
+      if (statusBox) statusBox.classList.add('hidden');
+      if (refreshBtn) refreshBtn.classList.add('hidden');
+      showToast('Cache & staging update aplikasi telah dibersihkan.', 'info');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadData();
+      updateLiveClock();
+      setInterval(updateLiveClock, 5000);
+      initTheme();
+      updateAutoWaButton();
+      renderAll();
+      applyAdaptiveViewportProfile();
+      window.addEventListener('resize', applyAdaptiveViewportProfile, { passive: true });
+    });
+  </script>
+</body>
+</html>
