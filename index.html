@@ -267,6 +267,7 @@
 
     body.dark .bg-teal-50,
     body.dark .bg-teal-50\/60,
+    body.dark .bg-teal-50\/80,
     body.dark .hover\:bg-teal-100\/70:hover,
     body.dark .hover\:bg-teal-100:hover {
       background-color: var(--accent-soft) !important;
@@ -396,7 +397,6 @@
     select {
       transition: background-color 0.22s ease, color 0.22s ease, border-color 0.22s ease;
     }
-  
 
     /* ==================== AUTH OVERLAY (2 ROLES) ==================== */
     #authOverlay {
@@ -552,7 +552,7 @@
 <body class="dark bg-slate-50 text-slate-800">
   <datalist id="categorySuggestions"></datalist>
 
-    <!-- Loading Splash -->
+  <!-- Loading Splash -->
   <div id="loadingSplash" role="status" aria-live="polite" aria-label="Memuat aplikasi StokKu">
     <div class="splash-card">
       <div class="splash-orbit-wrap">
@@ -578,7 +578,6 @@
       </div>
     </div>
   </div>
-
 
   <!-- Login 2 Peran (Setelah Animasi Loading) -->
   <div id="authOverlay" class="hidden" role="dialog" aria-modal="true" aria-labelledby="authTitle">
@@ -869,7 +868,7 @@
           <form id="formSingleItem" class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-3.5">
             <div class="flex items-center justify-between">
               <h2 class="text-sm font-bold text-slate-800">Tambah Barang Baru</h2>
-              <span class="text-[11px] text-slate-400">1 pak = N pcs</span>
+              <span class="text-[11px] text-slate-400">Pcs / Pak / Dus</span>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -884,21 +883,90 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label for="itemPackSize" class="block text-xs font-semibold text-slate-600 mb-1">Isi per Pak (pcs) <span class="text-slate-400 font-normal">(opsional)</span></label>
-                <input id="itemPackSize" type="number" min="0" placeholder="Kosong = tanpa pak" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20 outline-none text-sm" />
+            <!-- Pilihan Mode Satuan Barang -->
+            <div class="space-y-2">
+              <label class="block text-xs font-semibold text-slate-600">Satuan Barang *</label>
+              <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-slate-100 border border-slate-200/80">
+                <button type="button" data-unit-mode="pcs" class="single-unit-btn py-2 rounded-lg text-xs font-bold bg-teal-700 text-white transition">Per Pcs</button>
+                <button type="button" data-unit-mode="pack" class="single-unit-btn py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200 transition">Per Pak</button>
+                <button type="button" data-unit-mode="dus" class="single-unit-btn py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200 transition">Per Dus</button>
               </div>
-              <div>
-                <label for="itemPackCount" class="block text-xs font-semibold text-slate-600 mb-1">Jumlah Pak <span class="text-slate-400 font-normal">(opsional)</span></label>
-                <input id="itemPackCount" type="number" min="0" step="any" placeholder="0" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20 outline-none text-sm" />
+            </div>
+
+            <!-- Opsi Struktur Dus (muncul jika mode = dus) -->
+            <div id="singleDusModeWrap" class="hidden space-y-2 p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+              <label class="block text-[11px] font-semibold text-slate-600">Isi dalam 1 Dus:</label>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button type="button" data-dus-mode="dus_pack_pcs" class="single-dus-btn py-2 px-2 rounded-lg text-[11px] font-bold bg-teal-700 text-white border border-teal-700 transition">
+                  Dus → Pak → Pcs
+                </button>
+                <button type="button" data-dus-mode="dus_pcs" class="single-dus-btn py-2 px-2 rounded-lg text-[11px] font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition">
+                  Dus → Pcs langsung
+                </button>
+              </div>
+            </div>
+
+            <!-- Input untuk Per Pak (Multi-Pak) -->
+            <div id="singlePackFieldsWrap" class="hidden space-y-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <p class="text-[11px] font-semibold text-slate-700">Daftar Pak (Bisa Multi Isi/Pcs)</p>
+                  <p class="text-[10px] text-slate-500">Tambah lebih dari 1 baris pak dengan isi berbeda; totalnya otomatis digabung.</p>
+                </div>
+                <button id="btnAddSinglePackRow" type="button" class="shrink-0 px-2.5 py-1 rounded-lg bg-teal-50 hover:bg-teal-100 border border-teal-200 text-teal-800 text-[11px] font-bold transition">
+                  + Tambah Pak
+                </button>
+              </div>
+              <div id="singlePackRowsContainer" class="space-y-2"></div>
+              <div id="singlePackTotalSummary" class="px-3 py-2 rounded-xl bg-teal-950/60 border border-teal-500/40 text-[11px] font-semibold text-teal-200 tabular-nums">
+                Total pak: 0 pcs
+              </div>
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <label for="itemAltPackSizes" class="block text-[11px] font-semibold text-slate-600">Opsi isi/pak lain (supplier beda)</label>
+                  <span class="text-[10px] text-slate-400">Pisah koma</span>
+                </div>
+                <input id="itemAltPackSizes" type="text" placeholder="Contoh: 90, 80 (opsional)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white focus:border-teal-600 outline-none text-xs" />
+                <p class="text-[10px] text-slate-500">Opsional untuk catatan transaksi berikutnya.</p>
+              </div>
+            </div>
+
+            <!-- Input untuk Per Dus -->
+            <div id="singleDusFieldsWrap" class="hidden space-y-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+              <div id="singleDusPackRow" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                <div>
+                  <label for="itemPacksPerDus" class="block text-[11px] font-semibold text-slate-600 mb-1">Pak per Dus</label>
+                  <input id="itemPacksPerDus" type="number" min="0" placeholder="Misal: 10" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white focus:border-teal-600 outline-none text-sm" />
+                </div>
+                <div>
+                  <label for="itemDusPackSize" class="block text-[11px] font-semibold text-slate-600 mb-1">Isi per Pak (pcs)</label>
+                  <input id="itemDusPackSize" type="number" min="0" placeholder="Misal: 100" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white focus:border-teal-600 outline-none text-sm" />
+                </div>
+                <div class="col-span-2 sm:col-span-1">
+                  <label for="itemDusCountForPack" class="block text-[11px] font-semibold text-slate-600 mb-1">Jumlah Dus</label>
+                  <input id="itemDusCountForPack" type="number" min="0" step="any" placeholder="0" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white focus:border-teal-600 outline-none text-sm" />
+                </div>
+              </div>
+              <div id="singleDusDirectRow" class="hidden grid grid-cols-2 gap-2.5">
+                <div>
+                  <label for="itemPcsPerDus" class="block text-[11px] font-semibold text-slate-600 mb-1">Isi per Dus (pcs)</label>
+                  <input id="itemPcsPerDus" type="number" min="0" placeholder="Misal: 500" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white focus:border-teal-600 outline-none text-sm" />
+                </div>
+                <div>
+                  <label for="itemDusCountDirect" class="block text-[11px] font-semibold text-slate-600 mb-1">Jumlah Dus</label>
+                  <input id="itemDusCountDirect" type="number" min="0" step="any" placeholder="0" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white focus:border-teal-600 outline-none text-sm" />
+                </div>
+              </div>
+              <div id="singleDusAltPackWrap" class="space-y-1">
+                <label for="itemDusAltPackSizes" class="block text-[11px] font-semibold text-slate-600">Opsi isi/pak lain (supplier beda, pisah koma)</label>
+                <input id="itemDusAltPackSizes" type="text" placeholder="Contoh: 90, 80 (opsional)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white focus:border-teal-600 outline-none text-xs" />
               </div>
             </div>
 
             <div>
-              <label for="itemInitialQty" class="block text-xs font-semibold text-slate-600 mb-1">Stok Awal (pcs) <span class="text-teal-700 font-normal">(otomatis dari Isi per Pak × Jumlah Pak)</span></label>
+              <label for="itemInitialQty" class="block text-xs font-semibold text-slate-600 mb-1">Stok Awal (pcs) <span id="itemInitialHintBadge" class="text-teal-700 font-normal">(isi langsung dalam pcs)</span></label>
               <input id="itemInitialQty" type="number" min="0" step="1" placeholder="0" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20 outline-none text-sm font-semibold tabular-nums" />
-              <p id="itemInitialPreview" class="text-[11px] text-slate-500 mt-1">Kosongkan Isi per Pak jika barang tanpa satuan pak.</p>
+              <p id="itemInitialPreview" class="text-[11px] text-slate-500 mt-1">Mode Per Pcs: hanya menyimpan satuan pcs.</p>
             </div>
 
             <button type="submit" class="w-full py-3 rounded-xl bg-teal-700 hover:bg-teal-800 active:scale-[0.99] text-white font-semibold text-sm shadow-sm transition">
@@ -910,7 +978,7 @@
             <div class="flex items-center justify-between gap-2">
               <div>
                 <h2 class="text-sm font-bold text-slate-800">Input Barang Massal</h2>
-                <p class="text-[11px] text-slate-500 mt-0.5">Isi seperti input satuan, baris kosong otomatis diabaikan.</p>
+                <p class="text-[11px] text-slate-500 mt-0.5">Pilih mode Pcs, Pak, atau Dus di tiap baris.</p>
               </div>
               <button id="btnAddBulkRow" type="button" class="shrink-0 px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 border border-teal-200 text-teal-800 text-xs font-semibold transition">
                 + Tambah Baris
@@ -1067,7 +1135,7 @@
         <div>
           <span id="txModalBadge" class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">BARANG MASUK</span>
           <h3 id="txModalTitle" class="text-base font-bold text-slate-900 mt-1">Nama Barang</h3>
-          <p id="txModalInfo" class="text-xs text-slate-500">Stok saat ini: 0 pcs • 1 pak = 0 pcs</p>
+          <p id="txModalInfo" class="text-xs text-slate-500">Stok saat ini: 0 pcs</p>
         </div>
         <button id="btnCloseTxModal" type="button" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -1077,6 +1145,14 @@
       </div>
 
       <form id="txForm" class="space-y-3">
+        <div id="txLotPickerWrap" class="hidden space-y-1.5 p-3 rounded-xl bg-rose-50/70 border border-rose-200/80">
+          <div class="flex items-center justify-between gap-2">
+            <label for="txSourceLot" class="block text-[11px] font-bold text-rose-800">Pilih Rincian / Pak yang Keluar</label>
+            <span class="text-[10px] text-rose-600 font-semibold">Stok lot ini yg dikurangi</span>
+          </div>
+          <select id="txSourceLot" class="w-full px-3 py-2 rounded-xl border border-rose-200 bg-white focus:border-rose-500 outline-none text-xs font-semibold text-slate-800"></select>
+          <p id="txLotHint" class="text-[10px] text-rose-700/90"></p>
+        </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label for="txQty" class="block text-xs font-semibold text-slate-600 mb-1">Jumlah *</label>
@@ -1086,7 +1162,6 @@
             <label for="txUnit" class="block text-xs font-semibold text-slate-600 mb-1">Satuan</label>
             <select id="txUnit" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-teal-600 outline-none text-sm">
               <option value="pcs">Pcs</option>
-              <option value="pack">Pak</option>
             </select>
           </div>
         </div>
@@ -1106,12 +1181,12 @@
     </div>
   </div>
 
-  <!-- MODAL EDIT ISI PER PAK -->
+  <!-- MODAL EDIT BARANG / SATUAN / STOK -->
   <div id="editPackModal" class="app-modal-backdrop hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
     <div class="app-modal-panel bg-white w-full max-w-md rounded-2xl p-5 shadow-xl space-y-4">
       <div>
-        <h3 class="text-base font-bold text-slate-900">Edit Nama / Pak &amp; Stok</h3>
-        <p id="editPackItemName" class="text-xs text-slate-500 mt-0.5">Ubah nama, isi per pak, dan sesuaikan stok secara real-time</p>
+        <h3 class="text-base font-bold text-slate-900">Edit Nama / Satuan &amp; Stok</h3>
+        <p id="editPackItemName" class="text-xs text-slate-500 mt-0.5">Ubah nama, satuan pak/dus, opsi supplier, dan sesuaikan stok</p>
       </div>
       <form id="editPackForm" class="space-y-3">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -1124,9 +1199,48 @@
             <input id="editCategoryInput" type="text" list="categorySuggestions" placeholder="Misal: Baut M6" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:border-teal-600 outline-none text-sm" />
           </div>
         </div>
-        <div>
-          <label for="editPackInput" class="block text-xs font-semibold text-slate-600 mb-1">Isi per Pak (pcs, 0 jika tanpa pak)</label>
-          <input id="editPackInput" type="number" min="0" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-teal-600 outline-none text-sm" />
+
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2.5">
+          <div>
+            <label for="editUnitMode" class="block text-xs font-semibold text-slate-700 mb-1">Mode Satuan</label>
+            <select id="editUnitMode" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-teal-600 outline-none text-xs font-semibold">
+              <option value="pcs">Per Pcs (eceran saja)</option>
+              <option value="pack">Per Pak (1 pak = N pcs)</option>
+              <option value="dus_pack_pcs">Per Dus → Pak → Pcs</option>
+              <option value="dus_pcs">Per Dus → Pcs langsung</option>
+            </select>
+            <p id="editUnitModeHelper" class="text-[11px] text-slate-500 mt-1">Barang dijual/dihitung satuan pcs saja.</p>
+          </div>
+
+          <div id="editPackFieldWrap" class="hidden">
+            <label for="editPackInput" class="block text-xs font-semibold text-slate-700 mb-1">Isi per Pak (pcs)</label>
+            <input id="editPackInput" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white focus:border-teal-600 outline-none text-sm" />
+            <p class="text-[10px] text-slate-500 mt-0.5">Jumlah pcs dalam 1 pak.</p>
+          </div>
+
+          <div id="editDusPackFieldsWrap" class="hidden grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="editPacksPerDusInput" class="block text-xs font-semibold text-slate-700 mb-1">Pak per Dus</label>
+              <input id="editPacksPerDusInput" type="number" min="0" placeholder="0" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white focus:border-teal-600 outline-none text-sm" />
+              <p class="text-[10px] text-slate-500 mt-0.5">Jumlah pak dalam 1 dus.</p>
+            </div>
+            <div>
+              <label for="editDusPackSizeInput" class="block text-xs font-semibold text-slate-700 mb-1">Isi per Pak (pcs)</label>
+              <input id="editDusPackSizeInput" type="number" min="0" placeholder="0" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white focus:border-teal-600 outline-none text-sm" />
+              <p id="editDusFormulaHint" class="text-[10px] text-teal-700 font-medium mt-0.5">1 dus = 0 pcs</p>
+            </div>
+          </div>
+
+          <div id="editDusDirectFieldWrap" class="hidden">
+            <label for="editPcsPerDusInput" class="block text-xs font-semibold text-slate-700 mb-1">Pcs per Dus</label>
+            <input id="editPcsPerDusInput" type="number" min="0" placeholder="0" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white focus:border-teal-600 outline-none text-sm" />
+            <p class="text-[10px] text-slate-500 mt-0.5">Total pcs langsung dalam 1 dus (tanpa perantara pak).</p>
+          </div>
+
+          <div id="editAltPackWrap" class="hidden">
+            <label for="editAltPackSizesInput" class="block text-xs font-semibold text-slate-700 mb-1">Opsi isi/pak lain (pisah koma)</label>
+            <input id="editAltPackSizesInput" type="text" placeholder="Contoh: 90, 80" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white focus:border-teal-600 outline-none text-xs" />
+          </div>
         </div>
         <div class="grid grid-cols-3 gap-2">
           <div>
@@ -1278,13 +1392,310 @@
     const STORAGE_KEY = 'stokku_data_v1';
     const THEME_KEY = 'stokku_theme';
 
-
     const AUTH_SESSION_KEY = 'stokku_auth_session_v1';
     const AUTH_CONFIG_KEY = 'stokku_auth_accounts_v2';
     const DEFAULT_AUTH_ACCOUNTS = {
       admin: { role: 'admin', username: 'robby', pin: '211099', label: 'Admin' },
       user: null
     };
+
+    function parseAltPackSizes(raw, primaryPack = 0) {
+      if (!raw) return [];
+      const arr = Array.isArray(raw) ? raw : String(raw).split(/[,;\s]+/);
+      const seen = new Set();
+      if (primaryPack > 0) seen.add(Math.round(Number(primaryPack)));
+      const out = [];
+      arr.forEach(v => {
+        const n = Math.round(Number(v) || 0);
+        if (n > 0 && !seen.has(n)) {
+          seen.add(n);
+          out.push(n);
+        }
+      });
+      return out;
+    }
+
+    function normalizePackBreakdown(breakdown, fallbackPackSize = 0, fallbackPackCount = 0) {
+      const list = [];
+      if (Array.isArray(breakdown)) {
+        breakdown.forEach(entry => {
+          const packSize = Math.max(0, Math.round(Number(entry?.packSize) || 0));
+          const count = Math.max(0, Number(entry?.count) || 0);
+          if (packSize > 0 && count > 0) {
+            list.push({ packSize, count, subtotalPcs: Math.round(packSize * count) });
+          }
+        });
+      }
+      if (list.length === 0 && fallbackPackSize > 0 && fallbackPackCount > 0) {
+        list.push({
+          packSize: Math.round(fallbackPackSize),
+          count: Number(fallbackPackCount),
+          subtotalPcs: Math.round(fallbackPackSize * fallbackPackCount)
+        });
+      }
+      return list;
+    }
+
+    function formatPackBreakdownSummary(breakdown) {
+      const list = normalizePackBreakdown(breakdown);
+      if (list.length === 0) return '';
+      const parts = list.map(b => `${b.count} pak @${b.packSize} pcs`);
+      const total = list.reduce((s, b) => s + b.subtotalPcs, 0);
+      return `${parts.join(' + ')} = ${total.toLocaleString('id-ID')} pcs`;
+    }
+
+    function getItemPackLots(item) {
+      const lots = [];
+      const bd = normalizePackBreakdown(item.packBreakdown);
+      if (bd.length > 0) {
+        bd.forEach((b, i) => {
+          lots.push({
+            id: b.id || `lot-${i}`,
+            packSize: Math.round(b.packSize),
+            count: Number(b.count),
+            pcs: Math.max(0, Math.round(Number(b.subtotalPcs ?? (b.packSize * b.count)) || 0)),
+            label: b.label || `Pak isi ${b.packSize} pcs`
+          });
+        });
+      }
+      if (Array.isArray(item.packLots) && item.packLots.length > 0) {
+        // Prefer structured packLots if present
+        const structured = item.packLots
+          .map((l, i) => ({
+            id: l.id || `lot-${i}`,
+            packSize: Math.max(0, Math.round(Number(l.packSize) || 0)),
+            count: Math.max(0, Number(l.count) || 0),
+            pcs: Math.max(0, Math.round(Number(l.pcs) || 0)),
+            label: l.label || (l.packSize > 0 ? `Pak isi ${l.packSize} pcs` : 'Eceran / Pcs')
+          }))
+          .filter(l => l.pcs > 0);
+        if (structured.length > 0) return structured;
+      }
+      const total = getTotalPcs(item);
+      if (lots.length === 0 && total > 0) {
+        if (item.packSize && item.packSize > 0) {
+          const pSize = Math.round(item.packSize);
+          const fullPacks = Math.floor(total / pSize);
+          const rem = total % pSize;
+          if (fullPacks > 0) {
+            lots.push({ id: 'lot-main', packSize: pSize, count: fullPacks, pcs: fullPacks * pSize, label: `Pak isi ${pSize} pcs` });
+          }
+          if (rem > 0) {
+            lots.push({ id: 'lot-ecer', packSize: 0, count: rem, pcs: rem, label: 'Eceran / Pcs' });
+          }
+        } else {
+          lots.push({ id: 'lot-ecer', packSize: 0, count: total, pcs: total, label: 'Eceran / Pcs' });
+        }
+      }
+      return lots;
+    }
+
+    function syncItemPackLotsFromTotal(item, preferredPackSize = null) {
+      const total = getTotalPcs(item);
+      if (total <= 0) {
+        item.packLots = [];
+        item.packBreakdown = [];
+        return;
+      }
+      let lots = Array.isArray(item.packLots) ? item.packLots.map(l => ({ ...l, pcs: Math.max(0, Math.round(Number(l.pcs) || 0)) })).filter(l => l.pcs > 0) : [];
+      const curSum = lots.reduce((s, l) => s + l.pcs, 0);
+      if (lots.length === 0 || curSum === 0) {
+        const pSize = preferredPackSize || item.packSize || 0;
+        if (pSize > 0) {
+          const full = Math.floor(total / pSize);
+          const rem = total % pSize;
+          lots = [];
+          if (full > 0) lots.push({ id: 'lot-0', packSize: pSize, count: full, pcs: full * pSize, label: `Pak isi ${pSize} pcs` });
+          if (rem > 0) lots.push({ id: 'lot-ecer', packSize: 0, count: rem, pcs: rem, label: 'Eceran / Pcs' });
+        } else {
+          lots = [{ id: 'lot-ecer', packSize: 0, count: total, pcs: total, label: 'Eceran / Pcs' }];
+        }
+      } else if (curSum !== total) {
+        let diff = total - curSum;
+        if (diff > 0) {
+          const target = lots[lots.length - 1];
+          target.pcs += diff;
+          if (target.packSize > 0) target.count = Number((target.pcs / target.packSize).toFixed(2));
+          else target.count = target.pcs;
+        } else {
+          let need = Math.abs(diff);
+          for (let i = lots.length - 1; i >= 0 && need > 0; i--) {
+            const take = Math.min(lots[i].pcs, need);
+            lots[i].pcs -= take;
+            need -= take;
+            if (lots[i].packSize > 0) lots[i].count = Number((lots[i].pcs / lots[i].packSize).toFixed(2));
+            else lots[i].count = lots[i].pcs;
+          }
+          lots = lots.filter(l => l.pcs > 0);
+        }
+      }
+      item.packLots = lots;
+      item.packBreakdown = lots
+        .filter(l => l.packSize > 0)
+        .map(l => ({ id: l.id, packSize: l.packSize, count: Number((l.pcs / l.packSize).toFixed(2)), subtotalPcs: l.pcs, label: l.label }));
+    }
+
+    function applyOutToItemLots(item, deltaAbs, selectedLotId = 'AUTO') {
+      let lots = getItemPackLots(item).map(l => ({ ...l }));
+      let remaining = deltaAbs;
+      const deductedSummary = [];
+
+      if (selectedLotId && selectedLotId !== 'AUTO') {
+        const idx = lots.findIndex(l => l.id === selectedLotId);
+        if (idx >= 0) {
+          const lot = lots[idx];
+          const take = Math.min(lot.pcs, remaining);
+          if (take > 0) {
+            lot.pcs -= take;
+            remaining -= take;
+            if (lot.packSize > 0) lot.count = Number((lot.pcs / lot.packSize).toFixed(2));
+            else lot.count = lot.pcs;
+            deductedSummary.push(`${lot.label}: -${take.toLocaleString('id-ID')} pcs`);
+          }
+        }
+      }
+
+      if (remaining > 0) {
+        // Deduct from remaining lots (prefer loose/eceran first if auto, then packs)
+        const order = lots.map((l, i) => ({ i, isLoose: !l.packSize || l.packSize <= 0 })).sort((a, b) => (a.isLoose === b.isLoose ? 0 : a.isLoose ? -1 : 1));
+        for (const { i } of order) {
+          if (remaining <= 0) break;
+          const lot = lots[i];
+          if (lot.pcs <= 0) continue;
+          const take = Math.min(lot.pcs, remaining);
+          lot.pcs -= take;
+          remaining -= take;
+          if (lot.packSize > 0) lot.count = Number((lot.pcs / lot.packSize).toFixed(2));
+          else lot.count = lot.pcs;
+          deductedSummary.push(`${lot.label}: -${take.toLocaleString('id-ID')} pcs`);
+        }
+      }
+
+      lots = lots.filter(l => l.pcs > 0);
+      item.packLots = lots;
+      item.packBreakdown = lots
+        .filter(l => l.packSize > 0)
+        .map(l => ({ id: l.id, packSize: l.packSize, count: Number((l.pcs / l.packSize).toFixed(2)), subtotalPcs: l.pcs, label: l.label }));
+      return deductedSummary;
+    }
+
+    function applyInToItemLots(item, deltaAbs, unitVal, qty) {
+      let lots = getItemPackLots(item).map(l => ({ ...l }));
+      let label = 'Eceran / Pcs';
+      let packSize = 0;
+      let count = deltaAbs;
+      if (unitVal && unitVal.startsWith('pack:')) {
+        packSize = Math.max(1, Number(unitVal.split(':')[1]) || 1);
+        count = qty;
+        label = `Pak isi ${packSize} pcs`;
+      } else if (unitVal && unitVal.startsWith('dus:')) {
+        const dusPcs = Math.max(1, Number(unitVal.split(':')[1]) || 1);
+        packSize = item.packSize || 0;
+        count = qty;
+        label = `Dus (${dusPcs} pcs)`;
+      }
+
+      const existing = lots.find(l => (packSize > 0 ? l.packSize === packSize : (!l.packSize || l.packSize <= 0)) && l.label === label)
+        || lots.find(l => packSize > 0 && l.packSize === packSize);
+      if (existing) {
+        existing.pcs += deltaAbs;
+        existing.count = existing.packSize > 0 ? Number((existing.pcs / existing.packSize).toFixed(2)) : existing.pcs;
+      } else {
+        lots.push({
+          id: 'lot-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+          packSize,
+          count,
+          pcs: deltaAbs,
+          label
+        });
+      }
+      item.packLots = lots;
+      item.packBreakdown = lots
+        .filter(l => l.packSize > 0)
+        .map(l => ({ id: l.id, packSize: l.packSize, count: Number((l.pcs / l.packSize).toFixed(2)), subtotalPcs: l.pcs, label: l.label }));
+    }
+
+    function getSinglePackRowsData() {
+      const rows = Array.from(document.querySelectorAll('#singlePackRowsContainer .single-pack-row'));
+      const breakdown = [];
+      let totalPcs = 0;
+      rows.forEach(r => {
+        const packSize = Math.max(0, parseInt(r.querySelector('.single-pack-size')?.value, 10) || 0);
+        const countRaw = (r.querySelector('.single-pack-count')?.value || '').trim();
+        const count = countRaw === '' ? 0 : Math.max(0, Number(countRaw) || 0);
+        const sub = Math.round(packSize * count);
+        const subEl = r.querySelector('.single-pack-subtotal');
+        if (subEl) subEl.textContent = `${sub.toLocaleString('id-ID')} pcs`;
+        if (packSize > 0 && count > 0) {
+          breakdown.push({ packSize, count, subtotalPcs: sub });
+          totalPcs += sub;
+        }
+      });
+      return { breakdown, totalPcs };
+    }
+
+    function addSinglePackRow(packSize = '', count = '') {
+      const container = document.getElementById('singlePackRowsContainer');
+      if (!container) return;
+      const row = document.createElement('div');
+      row.className = 'single-pack-row grid grid-cols-[1fr_1fr_auto_auto] items-center gap-1.5';
+      row.innerHTML = `
+        <input type="number" min="0" value="${packSize}" placeholder="Isi/pak" class="single-pack-size w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white focus:border-teal-600 outline-none text-xs" />
+        <input type="number" min="0" step="any" value="${count}" placeholder="Jml pak" class="single-pack-count w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white focus:border-teal-600 outline-none text-xs" />
+        <span class="single-pack-subtotal text-[10px] font-bold text-teal-800 whitespace-nowrap px-1 tabular-nums">0 pcs</span>
+        <button type="button" class="btn-remove-single-pack p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" aria-label="Hapus baris pak">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      `;
+      row.querySelectorAll('.single-pack-size, .single-pack-count').forEach(inp => {
+        inp.addEventListener('input', () => {
+          document.getElementById('itemInitialQty').dataset.manual = 'false';
+          updateInitialPreview('auto');
+        });
+      });
+      row.querySelector('.btn-remove-single-pack').addEventListener('click', () => {
+        const all = container.querySelectorAll('.single-pack-row');
+        if (all.length <= 1) {
+          row.querySelector('.single-pack-size').value = '';
+          row.querySelector('.single-pack-count').value = '';
+        } else {
+          row.remove();
+        }
+        document.getElementById('itemInitialQty').dataset.manual = 'false';
+        updateInitialPreview('auto');
+      });
+      container.appendChild(row);
+      updateInitialPreview('auto');
+    }
+
+    function resetSinglePackRows() {
+      const container = document.getElementById('singlePackRowsContainer');
+      if (!container) return;
+      container.innerHTML = '';
+      addSinglePackRow('', '');
+    }
+
+    function getUnitSummaryLabel(item) {
+      const mode = item.unitMode || (item.packSize > 0 ? 'pack' : 'pcs');
+      const alt = Array.isArray(item.altPackSizes) ? item.altPackSizes.filter(n => n > 0) : [];
+      const altStr = alt.length > 0 ? ` (opsi lain: ${alt.join('/')}/pak)` : '';
+      if (mode === 'dus_pack_pcs') {
+        return `1 dus = ${item.packsPerDus || 0} pak × ${item.packSize || 0} pcs${altStr}`;
+      }
+      if (mode === 'dus_pcs') {
+        return `1 dus = ${item.pcsPerDus || 0} pcs`;
+      }
+      if (mode === 'pack' || (item.packSize && item.packSize > 0)) {
+        const bd = normalizePackBreakdown(item.packBreakdown);
+        if (bd.length > 1) {
+          return `Multi-pak (${formatPackBreakdownSummary(bd)})${altStr}`;
+        }
+        return `1 pak = ${item.packSize} pcs${altStr}`;
+      }
+      return 'Satuan: pcs';
+    }
 
     function loadAuthAccounts() {
       try {
@@ -1415,13 +1826,16 @@
     let state = { items: [], history: [] };
     let activeTab = 'home';
     let focusedStockId = null;
-    let parsedBulkDraft = [];
     let modalTxContext = { itemId: null, type: 'IN' };
     let editingItemId = null;
     let historyTypeFilter = 'ALL';
     let historyDateFilter = '';
     let stockCategoryFilter = 'ALL';
     const expandedStockIds = new Set();
+
+    // State untuk form Input Satuan
+    let singleUnitMode = 'pcs'; // 'pcs' | 'pack' | 'dus'
+    let singleDusSubMode = 'dus_pack_pcs'; // 'dus_pack_pcs' | 'dus_pcs'
 
     function getItemCategory(item) {
       const cat = (item && item.category ? String(item.category) : '').trim();
@@ -1534,7 +1948,8 @@
 
     function saveState() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); if (typeof scheduleCloudPush === 'function') scheduleCloudPush();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        if (typeof scheduleCloudPush === 'function') scheduleCloudPush();
       } catch (err) {
         console.error('Gagal menyimpan localStorage:', err);
         showToast('Gagal menyimpan ke memori lokal.', 'error');
@@ -1552,7 +1967,6 @@
       return `${formatted} pak`;
     }
 
-    // Helper pintar: memecah total pcs menjadi (pak × isi/pak) + sisa eceran pcs
     function formatSmartBreakdown(pcs, packSize) {
       const val = Math.max(0, Math.round(Number(pcs) || 0));
       const pSize = Math.max(0, Math.round(Number(packSize) || 0));
@@ -1818,7 +2232,7 @@
               <button type="button" onclick="goToStockItem('${it.id}')" class="w-full text-left p-3 rounded-xl border border-teal-200 bg-teal-50/60 hover:bg-teal-100/70 active:scale-[0.99] transition flex items-center justify-between gap-2">
                 <div class="min-w-0">
                   <p class="text-sm font-bold text-slate-900 truncate">${escapeHtml(it.name)}</p>
-                  <p class="text-[11px] text-slate-600">Isi/pak: ${it.packSize} pcs • ${bd.shortLabel}</p>
+                  <p class="text-[11px] text-slate-600">${getUnitSummaryLabel(it)} • ${bd.shortLabel}</p>
                 </div>
                 <span class="inline-block px-2.5 py-1 rounded-lg bg-teal-700 text-white text-xs font-bold shrink-0">${total.toLocaleString('id-ID')} pcs</span>
               </button>
@@ -1865,7 +2279,7 @@
             <button type="button" onclick="goToStockItem('${it.id}')" class="w-full py-2.5 flex items-center justify-between gap-2 text-left hover:bg-slate-50 px-1 rounded-lg transition">
               <div class="min-w-0">
                 <p class="text-sm font-semibold text-slate-800 truncate">${escapeHtml(it.name)}</p>
-                <p class="text-[11px] text-slate-400">1 pak = ${it.packSize} pcs • ${bd.shortLabel}</p>
+                <p class="text-[11px] text-slate-400">${getUnitSummaryLabel(it)} • ${bd.shortLabel}</p>
               </div>
               <span class="text-xs font-bold text-teal-700 shrink-0">${total.toLocaleString('id-ID')} pcs</span>
             </button>
@@ -1913,34 +2327,100 @@
       switchTab('stock', { highlightId: itemId });
     }
 
+    // ==================== UI MODE SATUAN FORM TUNGGAL ====================
+    function syncSingleUnitUI() {
+      document.querySelectorAll('.single-unit-btn').forEach(btn => {
+        const active = btn.dataset.unitMode === singleUnitMode;
+        btn.className = active
+          ? 'single-unit-btn py-2 rounded-lg text-xs font-bold bg-teal-700 text-white transition'
+          : 'single-unit-btn py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200 transition';
+      });
+      document.getElementById('singlePackFieldsWrap').classList.toggle('hidden', singleUnitMode !== 'pack');
+      document.getElementById('singleDusModeWrap').classList.toggle('hidden', singleUnitMode !== 'dus');
+      document.getElementById('singleDusFieldsWrap').classList.toggle('hidden', singleUnitMode !== 'dus');
+
+      document.querySelectorAll('.single-dus-btn').forEach(btn => {
+        const active = btn.dataset.dusMode === singleDusSubMode;
+        btn.className = active
+          ? 'single-dus-btn py-2 px-2 rounded-lg text-[11px] font-bold bg-teal-700 text-white border border-teal-700 transition'
+          : 'single-dus-btn py-2 px-2 rounded-lg text-[11px] font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition';
+      });
+      document.getElementById('singleDusPackRow').classList.toggle('hidden', singleDusSubMode !== 'dus_pack_pcs');
+      document.getElementById('singleDusAltPackWrap').classList.toggle('hidden', singleDusSubMode !== 'dus_pack_pcs');
+      document.getElementById('singleDusDirectRow').classList.toggle('hidden', singleDusSubMode !== 'dus_pcs');
+
+      const badge = document.getElementById('itemInitialHintBadge');
+      if (badge) {
+        if (singleUnitMode === 'pcs') badge.textContent = '(isi langsung dalam pcs)';
+        else if (singleUnitMode === 'pack') badge.textContent = '(otomatis dari Isi/Pak × Jumlah Pak)';
+        else badge.textContent = singleDusSubMode === 'dus_pack_pcs'
+          ? '(otomatis dari Dus × Pak × Pcs)'
+          : '(otomatis dari Dus × Pcs)';
+      }
+
+      const qtyEl = document.getElementById('itemInitialQty');
+      if (qtyEl) qtyEl.dataset.manual = 'false';
+      updateInitialPreview('auto');
+    }
+
     function updateInitialPreview(source = 'auto') {
-      const packEl = document.getElementById('itemPackSize');
-      const countEl = document.getElementById('itemPackCount');
       const qtyEl = document.getElementById('itemInitialQty');
       const previewEl = document.getElementById('itemInitialPreview');
-      if (!packEl || !countEl || !qtyEl || !previewEl) return;
+      if (!qtyEl || !previewEl) return;
 
-      const packRaw = packEl.value.trim();
-      const countRaw = countEl.value.trim();
-      const packSize = packRaw === '' ? 0 : Math.max(0, parseInt(packRaw, 10) || 0);
-      const packCount = countRaw === '' ? 0 : Math.max(0, Number(countRaw) || 0);
+      let calcPcs = null;
+      let labelFormula = '';
+      let packSizeForBreakdown = 0;
 
-      if (source === 'pack' && packSize > 0 && countRaw !== '') {
-        const calcPcs = Math.round(packSize * packCount);
-        qtyEl.value = calcPcs > 0 ? String(calcPcs) : '0';
-      } else if (source === 'pack' && (packSize === 0 || countRaw === '') && qtyEl.dataset.manual !== 'true') {
-        qtyEl.value = '';
+      if (singleUnitMode === 'pcs') {
+        labelFormula = 'Mode Per Pcs: hanya menyimpan satuan pcs.';
+      } else if (singleUnitMode === 'pack') {
+        const { breakdown, totalPcs } = getSinglePackRowsData();
+        const sumEl = document.getElementById('singlePackTotalSummary');
+        if (sumEl) {
+          sumEl.textContent = breakdown.length > 0
+            ? `Total pak: ${formatPackBreakdownSummary(breakdown)}`
+            : 'Total pak: 0 pcs';
+        }
+        packSizeForBreakdown = breakdown[0]?.packSize || 0;
+        if (source !== 'manual' && breakdown.length > 0) {
+          calcPcs = totalPcs;
+          qtyEl.value = String(totalPcs);
+          labelFormula = `Otomatis: ${formatPackBreakdownSummary(breakdown)}`;
+        }
+      } else if (singleUnitMode === 'dus') {
+        if (singleDusSubMode === 'dus_pack_pcs') {
+          const packsPerDus = Math.max(0, parseInt(document.getElementById('itemPacksPerDus').value, 10) || 0);
+          const packSize = Math.max(0, parseInt(document.getElementById('itemDusPackSize').value, 10) || 0);
+          const dusRaw = document.getElementById('itemDusCountForPack').value.trim();
+          const dusCount = dusRaw === '' ? 0 : Math.max(0, Number(dusRaw) || 0);
+          packSizeForBreakdown = packSize;
+          if (source !== 'manual' && packsPerDus > 0 && packSize > 0 && dusRaw !== '') {
+            calcPcs = Math.round(dusCount * packsPerDus * packSize);
+            qtyEl.value = calcPcs > 0 ? String(calcPcs) : '0';
+            labelFormula = `Otomatis: ${dusCount.toLocaleString('id-ID')} dus × ${packsPerDus.toLocaleString('id-ID')} pak × ${packSize.toLocaleString('id-ID')} pcs = ${calcPcs.toLocaleString('id-ID')} pcs`;
+          }
+        } else {
+          const pcsPerDus = Math.max(0, parseInt(document.getElementById('itemPcsPerDus').value, 10) || 0);
+          const dusRaw = document.getElementById('itemDusCountDirect').value.trim();
+          const dusCount = dusRaw === '' ? 0 : Math.max(0, Number(dusRaw) || 0);
+          if (source !== 'manual' && pcsPerDus > 0 && dusRaw !== '') {
+            calcPcs = Math.round(dusCount * pcsPerDus);
+            qtyEl.value = calcPcs > 0 ? String(calcPcs) : '0';
+            labelFormula = `Otomatis: ${dusCount.toLocaleString('id-ID')} dus × ${pcsPerDus.toLocaleString('id-ID')} pcs = ${calcPcs.toLocaleString('id-ID')} pcs`;
+          }
+        }
       }
 
       const qtyRaw = qtyEl.value.trim();
       const pcs = qtyRaw === '' ? 0 : Math.max(0, Math.round(Number(qtyRaw) || 0));
 
-      if (packSize === 0 && pcs === 0) {
-        previewEl.textContent = 'Hanya menyimpan nama barang (tanpa pak, stok awal 0 pcs).';
-      } else if (packSize > 0 && packCount > 0 && source !== 'manual') {
-        previewEl.textContent = `Otomatis: ${packSize.toLocaleString('id-ID')} pcs × ${packCount.toLocaleString('id-ID')} pak = ${pcs.toLocaleString('id-ID')} pcs`;
+      if (labelFormula && source !== 'manual') {
+        previewEl.textContent = labelFormula;
+      } else if (singleUnitMode === 'pcs') {
+        previewEl.textContent = `Stok awal: ${pcs.toLocaleString('id-ID')} pcs (satuan pcs saja).`;
       } else {
-        const bd = formatSmartBreakdown(pcs, packSize);
+        const bd = formatSmartBreakdown(pcs, packSizeForBreakdown);
         previewEl.textContent = `Setara: ${pcs.toLocaleString('id-ID')} pcs • ${bd.formula}`;
       }
     }
@@ -1983,10 +2463,10 @@
                 <p class="text-sm font-semibold text-slate-900 truncate">${escapeHtml(it.name)}</p>
                 <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200/80">${escapeHtml(getItemCategory(it))}</span>
               </div>
-              <p class="text-[11px] text-slate-500">Isi/pak: <strong>${it.packSize}</strong> pcs • Total: <strong>${total.toLocaleString('id-ID')}</strong> pcs</p>
+              <p class="text-[11px] text-slate-500">${getUnitSummaryLabel(it)} • Total: <strong>${total.toLocaleString('id-ID')}</strong> pcs</p>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" onclick="openEditPackModal('${it.id}')" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 text-xs font-semibold hover:bg-slate-100">Edit Pak</button>
+              <button type="button" onclick="openEditPackModal('${it.id}')" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 text-xs font-semibold hover:bg-slate-100">Edit</button>
               <button type="button" onclick="deleteItem('${it.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold hover:bg-rose-100">Hapus</button>
             </div>
           </div>
@@ -2053,64 +2533,211 @@
           <input type="text" placeholder="Nama Barang *" class="bulk-name w-full px-3 py-2 rounded-xl border border-slate-200 bg-white focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20 outline-none text-sm" />
           <input type="text" list="categorySuggestions" placeholder="Kategori (opsional)" class="bulk-category w-full px-3 py-2 rounded-xl border border-slate-200 bg-white focus:border-teal-600 outline-none text-xs sm:text-sm" />
         </div>
-        <div class="grid grid-cols-3 gap-2">
+        <div>
+          <label class="block text-[10px] font-semibold text-slate-500 mb-1">Mode Satuan</label>
+          <select class="bulk-unit-mode w-full px-3 py-2 rounded-xl border border-slate-200 bg-white focus:border-teal-600 outline-none text-xs font-semibold">
+            <option value="pcs">Per Pcs (hanya pcs)</option>
+            <option value="pack">Per Pak (1 pak = N pcs)</option>
+            <option value="dus_pack_pcs">Per Dus (Dus → Pak → Pcs)</option>
+            <option value="dus_pcs">Per Dus (Dus → Pcs langsung)</option>
+          </select>
+        </div>
+
+        <!-- Panel Per Pak (Multi-Pak) -->
+        <div class="bulk-pack-panel hidden space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] font-semibold text-slate-600">Daftar Pak (Bisa Multi Isi/Pcs)</span>
+            <button type="button" class="btn-add-bulk-pack-row px-2 py-0.5 rounded-lg bg-teal-50 hover:bg-teal-100 border border-teal-200 text-teal-800 text-[10px] font-bold transition">+ Pak</button>
+          </div>
+          <div class="bulk-pack-rows space-y-1.5"></div>
+          <div class="bulk-pack-total text-[10px] font-semibold text-teal-800 tabular-nums">Total pak: 0 pcs</div>
+          <input type="text" placeholder="Opsi isi/pak lain (misal: 90, 80)" class="bulk-alt-pack-sizes w-full px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white focus:border-teal-600 outline-none text-[11px]" />
+        </div>
+
+        <!-- Panel Dus -> Pak -> Pcs -->
+        <div class="bulk-dus-pack-panel hidden space-y-2">
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Pak/Dus</label>
+              <input type="number" min="0" placeholder="10" class="bulk-packs-per-dus w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white focus:border-teal-600 outline-none text-xs" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Isi/Pak</label>
+              <input type="number" min="0" placeholder="100" class="bulk-dus-pack-size w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white focus:border-teal-600 outline-none text-xs" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Jml Dus</label>
+              <input type="number" min="0" step="any" placeholder="0" class="bulk-dus-count-pack w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white focus:border-teal-600 outline-none text-xs" />
+            </div>
+          </div>
+          <input type="text" placeholder="Opsi isi/pak lain (misal: 90, 80)" class="bulk-dus-alt-pack-sizes w-full px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white focus:border-teal-600 outline-none text-[11px]" />
+        </div>
+
+        <!-- Panel Dus -> Pcs langsung -->
+        <div class="bulk-dus-direct-panel hidden grid grid-cols-2 gap-2">
           <div>
-            <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Isi/Pak</label>
-            <input type="number" min="0" placeholder="Opsional" class="bulk-pack-size w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white focus:border-teal-600 outline-none text-xs" />
+            <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Isi/Dus (pcs)</label>
+            <input type="number" min="0" placeholder="500" class="bulk-pcs-per-dus w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white focus:border-teal-600 outline-none text-xs" />
           </div>
           <div>
-            <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Jml Pak</label>
-            <input type="number" min="0" step="any" placeholder="0" class="bulk-pack-count w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white focus:border-teal-600 outline-none text-xs" />
-          </div>
-          <div>
-            <label class="block text-[10px] font-semibold text-teal-700 mb-0.5">Stok Awal</label>
-            <input type="number" min="0" step="1" placeholder="0" class="bulk-initial-qty w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white focus:border-teal-600 outline-none text-xs font-semibold tabular-nums" />
+            <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Jml Dus</label>
+            <input type="number" min="0" step="any" placeholder="0" class="bulk-dus-count-direct w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white focus:border-teal-600 outline-none text-xs" />
           </div>
         </div>
-        <p class="bulk-preview text-[10px] text-slate-500">Kosongkan Isi/Pak jika barang tanpa satuan pak.</p>
+
+        <div>
+          <label class="block text-[10px] font-semibold text-teal-700 mb-0.5">Stok Awal (pcs)</label>
+          <input type="number" min="0" step="1" placeholder="0" class="bulk-initial-qty w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white focus:border-teal-600 outline-none text-xs font-semibold tabular-nums" />
+        </div>
+        <p class="bulk-preview text-[10px] text-slate-500">Mode Per Pcs: hanya menyimpan satuan pcs.</p>
       `;
 
       const nameEl = row.querySelector('.bulk-name');
-      const packEl = row.querySelector('.bulk-pack-size');
-      const countEl = row.querySelector('.bulk-pack-count');
+      const modeEl = row.querySelector('.bulk-unit-mode');
+      const packPanel = row.querySelector('.bulk-pack-panel');
+      const dusPackPanel = row.querySelector('.bulk-dus-pack-panel');
+      const dusDirectPanel = row.querySelector('.bulk-dus-direct-panel');
       const qtyEl = row.querySelector('.bulk-initial-qty');
       const previewEl = row.querySelector('.bulk-preview');
       const removeBtn = row.querySelector('.btn-remove-bulk-row');
 
+      function syncRowPanels() {
+        const m = modeEl.value;
+        packPanel.classList.toggle('hidden', m !== 'pack');
+        dusPackPanel.classList.toggle('hidden', m !== 'dus_pack_pcs');
+        dusDirectPanel.classList.toggle('hidden', m !== 'dus_pcs');
+        qtyEl.dataset.manual = 'false';
+        updateRowCalc('auto');
+      }
+
+      const bulkPackRowsWrap = row.querySelector('.bulk-pack-rows');
+      const bulkPackTotalEl = row.querySelector('.bulk-pack-total');
+      const btnAddBulkPackRow = row.querySelector('.btn-add-bulk-pack-row');
+
+      function getBulkPackRowsData() {
+        const packRows = Array.from(bulkPackRowsWrap.querySelectorAll('.bulk-pack-row'));
+        const breakdown = [];
+        let totalPcs = 0;
+        packRows.forEach(pr => {
+          const packSize = Math.max(0, parseInt(pr.querySelector('.bulk-pack-size')?.value, 10) || 0);
+          const countRaw = (pr.querySelector('.bulk-pack-count')?.value || '').trim();
+          const count = countRaw === '' ? 0 : Math.max(0, Number(countRaw) || 0);
+          const sub = Math.round(packSize * count);
+          const subEl = pr.querySelector('.bulk-pack-subtotal');
+          if (subEl) subEl.textContent = `${sub.toLocaleString('id-ID')} pcs`;
+          if (packSize > 0 && count > 0) {
+            breakdown.push({ packSize, count, subtotalPcs: sub });
+            totalPcs += sub;
+          }
+        });
+        return { breakdown, totalPcs };
+      }
+
+      function addBulkPackRow(packSize = '', count = '') {
+        const pr = document.createElement('div');
+        pr.className = 'bulk-pack-row grid grid-cols-[1fr_1fr_auto_auto] items-center gap-1.5';
+        pr.innerHTML = `
+          <input type="number" min="0" value="${packSize}" placeholder="Isi/pak" class="bulk-pack-size w-full px-2 py-1.5 rounded-lg border border-slate-200 bg-white focus:border-teal-600 outline-none text-xs" />
+          <input type="number" min="0" step="any" value="${count}" placeholder="Jml pak" class="bulk-pack-count w-full px-2 py-1.5 rounded-lg border border-slate-200 bg-white focus:border-teal-600 outline-none text-xs" />
+          <span class="bulk-pack-subtotal text-[10px] font-bold text-teal-800 whitespace-nowrap tabular-nums">0 pcs</span>
+          <button type="button" class="btn-remove-bulk-pack p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" aria-label="Hapus pak">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        `;
+        pr.querySelectorAll('.bulk-pack-size, .bulk-pack-count').forEach(inp => {
+          inp.addEventListener('input', () => {
+            qtyEl.dataset.manual = 'false';
+            updateRowCalc('auto');
+          });
+        });
+        pr.querySelector('.btn-remove-bulk-pack').addEventListener('click', () => {
+          const all = bulkPackRowsWrap.querySelectorAll('.bulk-pack-row');
+          if (all.length <= 1) {
+            pr.querySelector('.bulk-pack-size').value = '';
+            pr.querySelector('.bulk-pack-count').value = '';
+          } else {
+            pr.remove();
+          }
+          qtyEl.dataset.manual = 'false';
+          updateRowCalc('auto');
+        });
+        bulkPackRowsWrap.appendChild(pr);
+      }
+
+      addBulkPackRow('', '');
+      if (btnAddBulkPackRow) {
+        btnAddBulkPackRow.addEventListener('click', () => {
+          addBulkPackRow('', '');
+          qtyEl.dataset.manual = 'false';
+          updateRowCalc('auto');
+        });
+      }
+
       function updateRowCalc(source) {
-        const packRaw = packEl.value.trim();
-        const countRaw = countEl.value.trim();
-        const packSize = packRaw === '' ? 0 : Math.max(0, parseInt(packRaw, 10) || 0);
-        const packCount = countRaw === '' ? 0 : Math.max(0, Number(countRaw) || 0);
-
-        if (source === 'pack' && packSize > 0 && countRaw !== '') {
-          const calcPcs = Math.round(packSize * packCount);
-          qtyEl.value = calcPcs > 0 ? String(calcPcs) : '0';
-        } else if (source === 'pack' && (packSize === 0 || countRaw === '') && qtyEl.dataset.manual !== 'true') {
-          qtyEl.value = '';
+        const m = modeEl.value;
+        if (m === 'pcs') {
+          const pcs = Math.max(0, Math.round(Number(qtyEl.value) || 0));
+          previewEl.textContent = pcs > 0
+            ? `Stok awal: ${pcs.toLocaleString('id-ID')} pcs (satuan pcs saja).`
+            : 'Mode Per Pcs: hanya menyimpan satuan pcs.';
+          return;
         }
-
-        const qtyRaw = qtyEl.value.trim();
-        const pcs = qtyRaw === '' ? 0 : Math.max(0, Math.round(Number(qtyRaw) || 0));
-
-        if (packSize === 0 && pcs === 0) {
-          previewEl.textContent = 'Kosongkan Isi/Pak jika barang tanpa satuan pak.';
-        } else if (packSize > 0 && packCount > 0 && source !== 'manual') {
-          previewEl.textContent = `Otomatis: ${packSize.toLocaleString('id-ID')} pcs × ${packCount.toLocaleString('id-ID')} pak = ${pcs.toLocaleString('id-ID')} pcs`;
-        } else {
-          const bd = formatSmartBreakdown(pcs, packSize);
-          previewEl.textContent = `Setara: ${pcs.toLocaleString('id-ID')} pcs • ${bd.formula}`;
+        if (m === 'pack') {
+          const { breakdown, totalPcs } = getBulkPackRowsData();
+          if (bulkPackTotalEl) {
+            bulkPackTotalEl.textContent = breakdown.length > 0
+              ? `Total pak: ${formatPackBreakdownSummary(breakdown)}`
+              : 'Total pak: 0 pcs';
+          }
+          const primaryPackSize = breakdown[0]?.packSize || 0;
+          if (source !== 'manual' && breakdown.length > 0) {
+            qtyEl.value = String(totalPcs);
+            previewEl.textContent = `Otomatis: ${formatPackBreakdownSummary(breakdown)}`;
+            return;
+          }
+          const pcs = Math.max(0, Math.round(Number(qtyEl.value) || 0));
+          previewEl.textContent = `Setara: ${pcs.toLocaleString('id-ID')} pcs • ${formatSmartBreakdown(pcs, primaryPackSize).formula}`;
+          return;
+        }
+        if (m === 'dus_pack_pcs') {
+          const packsPerDus = Math.max(0, parseInt(row.querySelector('.bulk-packs-per-dus').value, 10) || 0);
+          const packSize = Math.max(0, parseInt(row.querySelector('.bulk-dus-pack-size').value, 10) || 0);
+          const dusRaw = row.querySelector('.bulk-dus-count-pack').value.trim();
+          const dusCount = dusRaw === '' ? 0 : Math.max(0, Number(dusRaw) || 0);
+          if (source !== 'manual' && packsPerDus > 0 && packSize > 0 && dusRaw !== '') {
+            const calcPcs = Math.round(dusCount * packsPerDus * packSize);
+            qtyEl.value = calcPcs > 0 ? String(calcPcs) : '0';
+            previewEl.textContent = `Otomatis: ${dusCount} dus × ${packsPerDus} pak × ${packSize} pcs = ${calcPcs.toLocaleString('id-ID')} pcs`;
+            return;
+          }
+          const pcs = Math.max(0, Math.round(Number(qtyEl.value) || 0));
+          previewEl.textContent = `Setara: ${pcs.toLocaleString('id-ID')} pcs • ${formatSmartBreakdown(pcs, packSize).formula}`;
+          return;
+        }
+        if (m === 'dus_pcs') {
+          const pcsPerDus = Math.max(0, parseInt(row.querySelector('.bulk-pcs-per-dus').value, 10) || 0);
+          const dusRaw = row.querySelector('.bulk-dus-count-direct').value.trim();
+          const dusCount = dusRaw === '' ? 0 : Math.max(0, Number(dusRaw) || 0);
+          if (source !== 'manual' && pcsPerDus > 0 && dusRaw !== '') {
+            const calcPcs = Math.round(dusCount * pcsPerDus);
+            qtyEl.value = calcPcs > 0 ? String(calcPcs) : '0';
+            previewEl.textContent = `Otomatis: ${dusCount} dus × ${pcsPerDus} pcs = ${calcPcs.toLocaleString('id-ID')} pcs`;
+            return;
+          }
+          const pcs = Math.max(0, Math.round(Number(qtyEl.value) || 0));
+          previewEl.textContent = `Setara: ${pcs.toLocaleString('id-ID')} pcs`;
         }
       }
 
       nameEl.addEventListener('input', updateBulkSaveButton);
-      packEl.addEventListener('input', () => {
-        qtyEl.dataset.manual = 'false';
-        updateRowCalc('pack');
-      });
-      countEl.addEventListener('input', () => {
-        qtyEl.dataset.manual = 'false';
-        updateRowCalc('pack');
+      modeEl.addEventListener('change', syncRowPanels);
+      row.querySelectorAll('.bulk-pack-size, .bulk-pack-count, .bulk-packs-per-dus, .bulk-dus-pack-size, .bulk-dus-count-pack, .bulk-pcs-per-dus, .bulk-dus-count-direct').forEach(inp => {
+        inp.addEventListener('input', () => {
+          qtyEl.dataset.manual = 'false';
+          updateRowCalc('auto');
+        });
       });
       qtyEl.addEventListener('input', () => {
         qtyEl.dataset.manual = 'true';
@@ -2121,11 +2748,9 @@
         const allRows = container.querySelectorAll('.bulk-row');
         if (allRows.length <= 1) {
           nameEl.value = '';
-          packEl.value = '';
-          countEl.value = '';
-          qtyEl.value = '';
-          qtyEl.dataset.manual = 'false';
-          updateRowCalc('pack');
+          modeEl.value = 'pcs';
+          row.querySelectorAll('input').forEach(i => { if (i !== nameEl) i.value = ''; });
+          syncRowPanels();
         } else {
           row.remove();
         }
@@ -2230,7 +2855,7 @@
                   <h3 class="text-sm sm:text-base font-bold text-slate-900 truncate">${escapeHtml(it.name)}</h3>
                   <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200/80 shrink-0">${escapeHtml(getItemCategory(it))}</span>
                 </div>
-                <p class="text-[11px] text-slate-500 mt-0.5">1 pak = <strong class="text-slate-700">${it.packSize > 0 ? it.packSize + ' pcs' : 'Tanpa pak'}</strong> • ${totalBd.shortLabel}</p>
+                <p class="text-[11px] text-slate-500 mt-0.5">${getUnitSummaryLabel(it)} • ${totalBd.shortLabel}</p>
               </div>
               <div class="flex items-start gap-1.5 shrink-0">
                 <div class="text-right">
@@ -2283,13 +2908,22 @@
                   <span class="text-xs font-bold text-rose-600 shrink-0 tabular-nums">-${outPcs.toLocaleString('id-ID')} pcs</span>
                 </div>
 
-                <div class="flex items-center justify-between px-3 py-1.5 rounded-lg bg-teal-50/60 border border-teal-200/70 text-[11px]">
-                  <span class="font-semibold text-teal-800">Rincian Total Sisa:</span>
-                  <span class="font-bold text-teal-900 tabular-nums">${totalBd.formula}</span>
+                <div class="px-3 py-2 rounded-lg bg-slate-900/80 border border-teal-500/35 text-[11px] space-y-1">
+                  <div class="flex items-center justify-between">
+                    <span class="font-semibold text-teal-300">Rincian Total Sisa:</span>
+                    <span class="font-bold text-teal-100 tabular-nums">${totalBd.formula}</span>
+                  </div>
+                  ${(() => {
+                    const lots = getItemPackLots(it);
+                    if (lots.length <= 1 && (!lots[0] || lots[0].packSize <= 0)) return '';
+                    return `<div class="pt-1 border-t border-teal-500/30 flex flex-wrap gap-1.5">
+                      ${lots.map(l => `<span class="px-2 py-0.5 rounded-md bg-slate-800/95 border border-teal-500/30 text-[10px] font-semibold text-slate-200 tabular-nums">${escapeHtml(l.label)}: <strong class="text-teal-200">${l.pcs.toLocaleString('id-ID')} pcs</strong></span>`).join('')}
+                    </div>`;
+                  })()}
                 </div>
 
                 <div class="admin-only flex items-center justify-end gap-2 pt-1">
-                  <button type="button" onclick="openEditPackModal('${it.id}')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold transition">Edit Nama / Pak</button>
+                  <button type="button" onclick="openEditPackModal('${it.id}')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold transition">Edit Nama / Satuan</button>
                   <button type="button" onclick="deleteItem('${it.id}')" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-[11px] font-semibold transition">Hapus</button>
                 </div>
               </div>
@@ -2304,6 +2938,45 @@
           if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }, 80);
       }
+    }
+
+    function populateTxUnitOptions(item) {
+      const sel = document.getElementById('txUnit');
+      if (!sel) return;
+      const opts = [`<option value="pcs">Pcs</option>`];
+      if (item.packSize && item.packSize > 0) {
+        opts.push(`<option value="pack:${item.packSize}">Pak (${item.packSize} pcs)</option>`);
+      }
+      const extraPackSizes = new Set();
+      if (Array.isArray(item.packBreakdown)) {
+        item.packBreakdown.forEach(b => {
+          if (b && b.packSize > 0 && b.packSize !== item.packSize) extraPackSizes.add(b.packSize);
+        });
+      }
+      if (Array.isArray(item.altPackSizes)) {
+        item.altPackSizes.forEach(alt => {
+          if (alt > 0 && alt !== item.packSize) extraPackSizes.add(alt);
+        });
+      }
+      extraPackSizes.forEach(alt => {
+        opts.push(`<option value="pack:${alt}">Pak (${alt} pcs - opsi lain)</option>`);
+      });
+      if (item.unitMode === 'dus_pack_pcs' && item.packsPerDus > 0 && item.packSize > 0) {
+        const dusPcs = item.packsPerDus * item.packSize;
+        opts.push(`<option value="dus:${dusPcs}">Dus (${item.packsPerDus} pak × ${item.packSize} = ${dusPcs} pcs)</option>`);
+      } else if (item.unitMode === 'dus_pcs' && item.pcsPerDus > 0) {
+        opts.push(`<option value="dus:${item.pcsPerDus}">Dus (${item.pcsPerDus} pcs)</option>`);
+      }
+      sel.innerHTML = opts.join('');
+    }
+
+    function getTxMultiplier(unitVal) {
+      if (!unitVal || unitVal === 'pcs') return 1;
+      const parts = String(unitVal).split(':');
+      if (parts.length === 2) {
+        return Math.max(1, Number(parts[1]) || 1);
+      }
+      return 1;
     }
 
     function openTxModal(itemId, type) {
@@ -2328,9 +3001,33 @@
       }
 
       document.getElementById('txModalTitle').textContent = item.name;
-      document.getElementById('txModalInfo').textContent = `Stok saat ini: ${total.toLocaleString('id-ID')} pcs • 1 pak = ${item.packSize} pcs`;
+      document.getElementById('txModalInfo').textContent = `Stok saat ini: ${total.toLocaleString('id-ID')} pcs • ${getUnitSummaryLabel(item)}`;
       document.getElementById('txQty').value = '';
-      document.getElementById('txUnit').value = 'pcs';
+      populateTxUnitOptions(item);
+      const lotWrap = document.getElementById('txLotPickerWrap');
+      const lotSel = document.getElementById('txSourceLot');
+      const lotHint = document.getElementById('txLotHint');
+      if (lotWrap && lotSel) {
+        if (type === 'OUT') {
+          const lots = getItemPackLots(item);
+          lotWrap.classList.remove('hidden');
+          const opts = [`<option value="AUTO">Otomatis (prioritas eceran, lalu pak)</option>`];
+          lots.forEach(l => {
+            const extra = l.packSize > 0 ? ` (${(l.pcs / l.packSize).toFixed(l.pcs % l.packSize === 0 ? 0 : 1)} pak)` : '';
+            opts.push(`<option value="${escapeHtml(l.id)}">${escapeHtml(l.label)} — ${l.pcs.toLocaleString('id-ID')} pcs${extra}</option>`);
+          });
+          lotSel.innerHTML = opts.join('');
+          lotSel.value = lots.length > 0 ? lots[0].id : 'AUTO';
+          if (lotHint) {
+            lotHint.textContent = lots.length > 1
+              ? 'Rincian pak terpisah terdeteksi: pilih pak/lot mana yang mau dikurangi.'
+              : 'Pilih rincian stok yang akan dikurangi.';
+          }
+        } else {
+          lotWrap.classList.add('hidden');
+          lotSel.innerHTML = '';
+        }
+      }
       document.getElementById('txNote').value = '';
       updateTxPreview();
       document.getElementById('txModal').classList.remove('hidden');
@@ -2341,8 +3038,9 @@
       const item = state.items.find(i => i.id === modalTxContext.itemId);
       if (!item) return;
       const qty = Math.max(0, Number(document.getElementById('txQty').value) || 0);
-      const unit = document.getElementById('txUnit').value;
-      const pcs = unit === 'pack' ? Math.round(qty * item.packSize) : Math.round(qty);
+      const unitVal = document.getElementById('txUnit').value;
+      const mult = getTxMultiplier(unitVal);
+      const pcs = Math.round(qty * mult);
       const bd = formatSmartBreakdown(pcs, item.packSize);
       const sign = modalTxContext.type === 'IN' ? '+' : '-';
       document.getElementById('txConvertedPreview').textContent =
@@ -2351,8 +3049,40 @@
           : 'Total perubahan: 0 pcs';
     }
 
+    function syncEditUnitModeUI() {
+      const mode = document.getElementById('editUnitMode')?.value || 'pcs';
+      const helperEl = document.getElementById('editUnitModeHelper');
+      const packWrap = document.getElementById('editPackFieldWrap');
+      const dusPackWrap = document.getElementById('editDusPackFieldsWrap');
+      const dusDirectWrap = document.getElementById('editDusDirectFieldWrap');
+      const altWrap = document.getElementById('editAltPackWrap');
+      const formulaHint = document.getElementById('editDusFormulaHint');
+
+      if (packWrap) packWrap.classList.toggle('hidden', mode !== 'pack');
+      if (dusPackWrap) dusPackWrap.classList.toggle('hidden', mode !== 'dus_pack_pcs');
+      if (dusDirectWrap) dusDirectWrap.classList.toggle('hidden', mode !== 'dus_pcs');
+      if (altWrap) altWrap.classList.toggle('hidden', mode === 'pcs' || mode === 'dus_pcs');
+
+      if (helperEl) {
+        if (mode === 'pcs') helperEl.textContent = 'Barang dihitung satuan pcs saja. Field pak & dus disembunyikan.';
+        else if (mode === 'pack') helperEl.textContent = 'Isi cukup 1 angka: berapa pcs dalam 1 pak.';
+        else if (mode === 'dus_pack_pcs') helperEl.textContent = '1 dus dipecah menjadi beberapa pak, lalu tiap pak berisi pcs.';
+        else helperEl.textContent = '1 dus langsung berisi pcs tanpa pembagian pak.';
+      }
+
+      const packsPerDus = Math.max(0, parseInt(document.getElementById('editPacksPerDusInput')?.value, 10) || 0);
+      const dusPackSize = Math.max(0, parseInt(document.getElementById('editDusPackSizeInput')?.value, 10) || 0);
+      if (formulaHint) {
+        formulaHint.textContent = `1 dus = ${(packsPerDus * dusPackSize).toLocaleString('id-ID')} pcs`;
+      }
+    }
+
     function updateEditRealtimePreview() {
-      const packSize = Math.max(0, parseInt(document.getElementById('editPackInput').value, 10) || 0);
+      syncEditUnitModeUI();
+      const mode = document.getElementById('editUnitMode')?.value || 'pcs';
+      const packSize = mode === 'dus_pack_pcs'
+        ? Math.max(0, parseInt(document.getElementById('editDusPackSizeInput')?.value, 10) || 0)
+        : (mode === 'pack' ? Math.max(0, parseInt(document.getElementById('editPackInput')?.value, 10) || 0) : 0);
       const openingPcs = Math.max(0, parseInt(document.getElementById('editOpeningInput').value, 10) || 0);
       const inPcs = Math.max(0, parseInt(document.getElementById('editInInput').value, 10) || 0);
       const outPcs = Math.max(0, parseInt(document.getElementById('editOutInput').value, 10) || 0);
@@ -2372,7 +3102,13 @@
       document.getElementById('editPackItemName').textContent = item.name;
       document.getElementById('editNameInput').value = item.name;
       document.getElementById('editCategoryInput').value = item.category || '';
-      document.getElementById('editPackInput').value = item.packSize;
+      const modeVal = item.unitMode || (item.packSize > 0 ? 'pack' : 'pcs');
+      document.getElementById('editUnitMode').value = modeVal;
+      document.getElementById('editPackInput').value = item.packSize || 0;
+      document.getElementById('editPacksPerDusInput').value = item.packsPerDus || 0;
+      document.getElementById('editDusPackSizeInput').value = item.packSize || 0;
+      document.getElementById('editPcsPerDusInput').value = item.pcsPerDus || 0;
+      document.getElementById('editAltPackSizesInput').value = Array.isArray(item.altPackSizes) ? item.altPackSizes.join(', ') : '';
       document.getElementById('editOpeningInput').value = item.openingPcs || 0;
       document.getElementById('editInInput').value = item.inPcs || 0;
       document.getElementById('editOutInput').value = item.outPcs || 0;
@@ -2542,7 +3278,6 @@
         }
       });
 
-
       document.getElementById('btnToggleFullscreen').addEventListener('click', toggleFullscreen);
       document.addEventListener('fullscreenchange', syncFullscreenIcon);
       document.addEventListener('webkitfullscreenchange', syncFullscreenIcon);
@@ -2578,16 +3313,32 @@
         formSingle.classList.add('hidden');
       });
 
-      ['itemPackSize', 'itemPackCount'].forEach(id => {
+      // Binding tombol mode satuan (pcs / pack / dus) di Input Satuan
+      document.querySelectorAll('.single-unit-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          singleUnitMode = btn.dataset.unitMode;
+          resetSinglePackRows();
+      document.getElementById('btnAddSinglePackRow')?.addEventListener('click', () => addSinglePackRow('', ''));
+      syncSingleUnitUI();
+        });
+      });
+      document.querySelectorAll('.single-dus-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          singleDusSubMode = btn.dataset.dusMode;
+          syncSingleUnitUI();
+        });
+      });
+
+      ['itemPackSize', 'itemPackCount', 'itemPacksPerDus', 'itemDusPackSize', 'itemDusCountForPack', 'itemPcsPerDus', 'itemDusCountDirect'].forEach(id => {
         const el = document.getElementById(id);
         if (el) {
           el.addEventListener('input', () => {
             document.getElementById('itemInitialQty').dataset.manual = 'false';
-            updateInitialPreview('pack');
+            updateInitialPreview('auto');
           });
           el.addEventListener('change', () => {
             document.getElementById('itemInitialQty').dataset.manual = 'false';
-            updateInitialPreview('pack');
+            updateInitialPreview('auto');
           });
         }
       });
@@ -2598,6 +3349,7 @@
           updateInitialPreview('manual');
         });
       }
+      syncSingleUnitUI();
 
       const itemNameEl = document.getElementById('itemName');
       const itemCatEl = document.getElementById('itemCategory');
@@ -2631,25 +3383,65 @@
         if (!requireAdmin('Tambah barang')) return;
         const name = document.getElementById('itemName').value.trim();
         const category = (document.getElementById('itemCategory')?.value || '').trim();
-        const packRaw = document.getElementById('itemPackSize').value.trim();
-        const packSize = packRaw === '' ? 0 : Math.max(0, parseInt(packRaw, 10) || 0);
         const qtyRaw = document.getElementById('itemInitialQty').value.trim();
         const openingPcs = qtyRaw === '' ? 0 : Math.max(0, Math.round(Number(qtyRaw) || 0));
 
         if (!name) return;
 
+        let unitMode = 'pcs';
+        let packSize = 0;
+        let packsPerDus = 0;
+        let pcsPerDus = 0;
+        let altPackSizes = [];
+
+        let packBreakdown = [];
+        if (singleUnitMode === 'pack') {
+          unitMode = 'pack';
+          const packData = getSinglePackRowsData();
+          packBreakdown = packData.breakdown;
+          packSize = packBreakdown[0]?.packSize || 0;
+          altPackSizes = parseAltPackSizes(document.getElementById('itemAltPackSizes').value, packSize);
+        } else if (singleUnitMode === 'dus') {
+          if (singleDusSubMode === 'dus_pack_pcs') {
+            unitMode = 'dus_pack_pcs';
+            packsPerDus = Math.max(0, parseInt(document.getElementById('itemPacksPerDus').value, 10) || 0);
+            packSize = Math.max(0, parseInt(document.getElementById('itemDusPackSize').value, 10) || 0);
+            pcsPerDus = packsPerDus * packSize;
+            altPackSizes = parseAltPackSizes(document.getElementById('itemDusAltPackSizes').value, packSize);
+          } else {
+            unitMode = 'dus_pcs';
+            pcsPerDus = Math.max(0, parseInt(document.getElementById('itemPcsPerDus').value, 10) || 0);
+          }
+        }
+
         const id = 'itm-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
-        state.items.unshift({
+        const initialLots = packBreakdown.length > 0
+          ? packBreakdown.map((b, i) => ({
+              id: `lot-${Date.now()}-${i}`,
+              packSize: b.packSize,
+              count: b.count,
+              pcs: b.subtotalPcs,
+              label: `Pak isi ${b.packSize} pcs`
+            }))
+          : (openingPcs > 0 ? [{ id: 'lot-ecer', packSize: 0, count: openingPcs, pcs: openingPcs, label: 'Eceran / Pcs' }] : []);
+        const newItem = {
           id,
           name,
           category,
+          unitMode,
           packSize,
+          packBreakdown,
+          packLots: initialLots,
+          packsPerDus,
+          pcsPerDus,
+          altPackSizes,
           openingPcs,
           inPcs: 0,
           outPcs: 0,
           createdAt: Date.now(),
           updatedAt: Date.now()
-        });
+        };
+        state.items.unshift(newItem);
         state.history.unshift({
           id: 'tx-' + Date.now(),
           type: 'NEW',
@@ -2658,13 +3450,15 @@
           deltaPcs: openingPcs,
           balancePcs: openingPcs,
           packSize,
-          note: `Baru [${category || 'Tanpa Kategori'}] • ${packSize > 0 ? packSize + '/pak' : 'tanpa pak'}, ${openingPcs} pcs`,
+          note: `Baru [${category || 'Tanpa Kategori'}] • ${getUnitSummaryLabel(newItem)}, ${openingPcs} pcs`,
           timestamp: Date.now()
         });
         saveState();
         formSingle.reset();
-        if (initQtyEl) initQtyEl.dataset.manual = 'false';
-        updateInitialPreview('pack');
+        singleUnitMode = 'pcs';
+        singleDusSubMode = 'dus_pack_pcs';
+        resetSinglePackRows();
+        syncSingleUnitUI();
         syncCategoryDatalist();
         renderItemsMaster();
         renderHome();
@@ -2694,28 +3488,71 @@
           const name = (row.querySelector('.bulk-name')?.value || '').trim();
           if (!name) return;
           const category = (row.querySelector('.bulk-category')?.value || '').trim();
-          const packRaw = (row.querySelector('.bulk-pack-size')?.value || '').trim();
-          const packSize = packRaw === '' ? 0 : Math.max(0, parseInt(packRaw, 10) || 0);
+          const unitMode = row.querySelector('.bulk-unit-mode')?.value || 'pcs';
+          let packSize = 0;
+          let packsPerDus = 0;
+          let pcsPerDus = 0;
+          let altPackSizes = [];
+
+          let packBreakdown = [];
+          if (unitMode === 'pack') {
+            const packRows = Array.from(row.querySelectorAll('.bulk-pack-row'));
+            packRows.forEach(pr => {
+              const ps = Math.max(0, parseInt(pr.querySelector('.bulk-pack-size')?.value, 10) || 0);
+              const cntRaw = (pr.querySelector('.bulk-pack-count')?.value || '').trim();
+              const cnt = cntRaw === '' ? 0 : Math.max(0, Number(cntRaw) || 0);
+              if (ps > 0 && cnt > 0) {
+                packBreakdown.push({ packSize: ps, count: cnt, subtotalPcs: Math.round(ps * cnt) });
+              }
+            });
+            packSize = packBreakdown[0]?.packSize || 0;
+            altPackSizes = parseAltPackSizes(row.querySelector('.bulk-alt-pack-sizes')?.value || '', packSize);
+          } else if (unitMode === 'dus_pack_pcs') {
+            packsPerDus = Math.max(0, parseInt(row.querySelector('.bulk-packs-per-dus')?.value, 10) || 0);
+            packSize = Math.max(0, parseInt(row.querySelector('.bulk-dus-pack-size')?.value, 10) || 0);
+            pcsPerDus = packsPerDus * packSize;
+            altPackSizes = parseAltPackSizes(row.querySelector('.bulk-dus-alt-pack-sizes')?.value || '', packSize);
+          } else if (unitMode === 'dus_pcs') {
+            pcsPerDus = Math.max(0, parseInt(row.querySelector('.bulk-pcs-per-dus')?.value, 10) || 0);
+          }
+
           const qtyRaw = (row.querySelector('.bulk-initial-qty')?.value || '').trim();
           const initialPcs = qtyRaw === '' ? 0 : Math.max(0, Math.round(Number(qtyRaw) || 0));
-          validItems.push({ name, category, packSize, initialPcs });
+          validItems.push({ name, category, unitMode, packSize, packBreakdown, packsPerDus, pcsPerDus, altPackSizes, initialPcs });
         });
         if (validItems.length === 0) return;
 
         const now = Date.now();
         validItems.forEach((row, idx) => {
           const id = 'itm-' + now + '-' + idx + '-' + Math.random().toString(36).slice(2, 5);
-          state.items.unshift({
+          const bdArr = row.packBreakdown || [];
+          const bulkLots = bdArr.length > 0
+            ? bdArr.map((b, i) => ({
+                id: `lot-${now}-${idx}-${i}`,
+                packSize: b.packSize,
+                count: b.count,
+                pcs: b.subtotalPcs,
+                label: `Pak isi ${b.packSize} pcs`
+              }))
+            : (row.initialPcs > 0 ? [{ id: 'lot-ecer', packSize: 0, count: row.initialPcs, pcs: row.initialPcs, label: 'Eceran / Pcs' }] : []);
+          const itemObj = {
             id,
             name: row.name,
             category: row.category,
+            unitMode: row.unitMode,
             packSize: row.packSize,
+            packBreakdown: bdArr,
+            packLots: bulkLots,
+            packsPerDus: row.packsPerDus,
+            pcsPerDus: row.pcsPerDus,
+            altPackSizes: row.altPackSizes,
             openingPcs: row.initialPcs,
             inPcs: 0,
             outPcs: 0,
             createdAt: now,
             updatedAt: now
-          });
+          };
+          state.items.unshift(itemObj);
           state.history.unshift({
             id: 'tx-' + now + '-' + idx,
             type: 'BULK',
@@ -2724,7 +3561,7 @@
             deltaPcs: row.initialPcs,
             balancePcs: row.initialPcs,
             packSize: row.packSize,
-            note: `Massal [${row.category || 'Tanpa Kategori'}] • ${row.packSize > 0 ? row.packSize + '/pak' : 'tanpa pak'}, ${row.initialPcs} pcs`,
+            note: `Massal [${row.category || 'Tanpa Kategori'}] • ${getUnitSummaryLabel(itemObj)}, ${row.initialPcs} pcs`,
             timestamp: now
           });
         });
@@ -2789,18 +3626,144 @@
           '------------------------'
         ];
 
+        function getItemDistinctPackSizes(it) {
+          const sizes = [];
+          const seen = new Set();
+          const pushSize = (n) => {
+            const v = Math.max(0, Math.round(Number(n) || 0));
+            if (v > 0 && !seen.has(v)) {
+              seen.add(v);
+              sizes.push(v);
+            }
+          };
+          const bd = normalizePackBreakdown(it.packBreakdown);
+          bd.forEach(b => pushSize(b.packSize));
+          if (Array.isArray(it.packLots)) {
+            it.packLots.forEach(l => pushSize(l.packSize));
+          }
+          pushSize(it.packSize);
+          return sizes;
+        }
+
+        function formatWaLotsBreakdown(it) {
+          const lots = getItemPackLots(it);
+          if (!Array.isArray(lots) || lots.length === 0) return '';
+          const parts = lots.map(l => {
+            const pSize = Math.max(0, Math.round(Number(l.packSize) || 0));
+            const pcs = Math.max(0, Math.round(Number(l.pcs) || 0));
+            if (pSize > 0) {
+              const pakCount = pcs / pSize;
+              const pakStr = Number.isInteger(pakCount)
+                ? pakCount.toLocaleString('id-ID')
+                : pakCount.toFixed(1).replace('.', ',');
+              return `${pakStr} pak @${pSize.toLocaleString('id-ID')} pcs (${pcs.toLocaleString('id-ID')} pcs)`;
+            }
+            return `eceran ${pcs.toLocaleString('id-ID')} pcs`;
+          });
+          return parts.join(' + ');
+        }
+
+        function formatWaQtyClean(pcs, it, prefix = '', opts = {}) {
+          const val = Math.max(0, Math.round(Number(pcs) || 0));
+          const mode = it.unitMode || (it.packSize > 0 ? 'pack' : 'pcs');
+          const packSize = Math.max(0, Math.round(Number(it.packSize) || 0));
+          const packsPerDus = Math.max(0, Math.round(Number(it.packsPerDus) || 0));
+          const pcsPerDus = mode === 'dus_pack_pcs'
+            ? (packsPerDus * packSize)
+            : Math.max(0, Math.round(Number(it.pcsPerDus) || 0));
+          const distinctSizes = getItemDistinctPackSizes(it);
+          const hasMixedPackSizes = mode === 'pack' && distinctSizes.length > 1;
+
+          if (mode === 'dus_pack_pcs' && pcsPerDus > 0 && packSize > 0) {
+            const dus = Math.floor(val / pcsPerDus);
+            const remAfterDus = val % pcsPerDus;
+            const pak = Math.floor(remAfterDus / packSize);
+            const sisaPcs = remAfterDus % packSize;
+            const parts = [];
+            if (dus > 0) parts.push(`${dus.toLocaleString('id-ID')} dus`);
+            if (pak > 0) parts.push(`${pak.toLocaleString('id-ID')} pak`);
+            if (sisaPcs > 0 || parts.length === 0) parts.push(`${sisaPcs.toLocaleString('id-ID')} pcs`);
+            const rinci = parts.join(' ');
+            return val > 0 && (dus > 0 || pak > 0)
+              ? `${prefix}${rinci} (${val.toLocaleString('id-ID')} pcs)`
+              : `${prefix}${val.toLocaleString('id-ID')} pcs`;
+          }
+
+          if (mode === 'dus_pcs' && pcsPerDus > 0) {
+            const dus = Math.floor(val / pcsPerDus);
+            const sisaPcs = val % pcsPerDus;
+            const parts = [];
+            if (dus > 0) parts.push(`${dus.toLocaleString('id-ID')} dus`);
+            if (sisaPcs > 0 || parts.length === 0) parts.push(`${sisaPcs.toLocaleString('id-ID')} pcs`);
+            const rinci = parts.join(' ');
+            return val > 0 && dus > 0
+              ? `${prefix}${rinci} (${val.toLocaleString('id-ID')} pcs)`
+              : `${prefix}${val.toLocaleString('id-ID')} pcs`;
+          }
+
+          if (mode === 'pack' && packSize > 0) {
+            if (opts.useLots && hasMixedPackSizes) {
+              const lotSummary = formatWaLotsBreakdown(it);
+              if (lotSummary) {
+                return `${prefix}${val.toLocaleString('id-ID')} pcs [${lotSummary}]`;
+              }
+            }
+            const pak = Math.floor(val / packSize);
+            const sisaPcs = val % packSize;
+            const parts = [];
+            if (pak > 0) parts.push(`${pak.toLocaleString('id-ID')} pak`);
+            if (sisaPcs > 0 || parts.length === 0) parts.push(`${sisaPcs.toLocaleString('id-ID')} pcs`);
+            const rinci = parts.join(' ');
+            return val > 0 && pak > 0
+              ? `${prefix}${rinci} (${val.toLocaleString('id-ID')} pcs)`
+              : `${prefix}${val.toLocaleString('id-ID')} pcs`;
+          }
+
+          return `${prefix}${val.toLocaleString('id-ID')} pcs`;
+        }
+
         targetItems.forEach((it, idx) => {
           const total = getTotalPcs(it);
-          const openBd = formatSmartBreakdown(it.openingPcs || 0, it.packSize);
-          const inBd = formatSmartBreakdown(it.inPcs || 0, it.packSize);
-          const outBd = formatSmartBreakdown(it.outPcs || 0, it.packSize);
-          const totBd = formatSmartBreakdown(total, it.packSize);
-          lines.push(`${idx + 1}. *${it.name}*`);
-          lines.push(`   Sisa: ${total.toLocaleString('id-ID')} pcs (${totBd.formula})`);
-          lines.push(`   Awal: ${(it.openingPcs || 0).toLocaleString('id-ID')} pcs (${openBd.formula})`);
-          lines.push(`   Masuk: +${(it.inPcs || 0).toLocaleString('id-ID')} pcs (${inBd.formula})`);
-          lines.push(`   Keluar: -${(it.outPcs || 0).toLocaleString('id-ID')} pcs (${outBd.formula})`);
+          const mode = it.unitMode || (it.packSize > 0 ? 'pack' : 'pcs');
+          const distinctSizes = getItemDistinctPackSizes(it);
+          let modeTag = 'pcs';
+          if (mode === 'dus_pack_pcs') {
+            modeTag = `1 dus = ${it.packsPerDus || 0} pak × ${it.packSize || 0} pcs`;
+          } else if (mode === 'dus_pcs') {
+            modeTag = `1 dus = ${it.pcsPerDus || 0} pcs`;
+          } else if (mode === 'pack' && distinctSizes.length > 1) {
+            modeTag = `multi-pak: ${distinctSizes.map(s => `${s} pcs`).join(' / ')}`;
+          } else if (mode === 'pack' && it.packSize > 0) {
+            modeTag = `1 pak = ${it.packSize} pcs`;
+          }
+
+          lines.push(`${idx + 1}. *${it.name}* _(${modeTag})_`);
+          lines.push(`   • Awal   : ${formatWaQtyClean(it.openingPcs || 0, it)}`);
+          lines.push(`   • Masuk  : ${formatWaQtyClean(it.inPcs || 0, it, '+')}`);
+          lines.push(`   • Keluar : ${formatWaQtyClean(it.outPcs || 0, it, '-')}`);
+          lines.push(`   • *Sisa   : ${formatWaQtyClean(total, it, '', { useLots: true })}*`);
+          if (mode === 'pack' && distinctSizes.length > 1) {
+            const lots = getItemPackLots(it);
+            if (lots.length > 0) {
+              const rinciStr = lots.map(l => {
+                const pSize = Math.max(0, Math.round(Number(l.packSize) || 0));
+                const pcs = Math.max(0, Math.round(Number(l.pcs) || 0));
+                if (pSize > 0) {
+                  const pakCount = pcs / pSize;
+                  const pakStr = Number.isInteger(pakCount)
+                    ? pakCount.toLocaleString('id-ID')
+                    : pakCount.toFixed(1).replace('.', ',');
+                  return `${pakStr} pak @${pSize} pcs`;
+                }
+                return `${pcs.toLocaleString('id-ID')} pcs eceran`;
+              }).join(', ');
+              lines.push(`   • Rincian: ${rinciStr}`);
+            }
+          }
+          lines.push('');
         });
+
+        if (lines[lines.length - 1] === '') lines.pop();
 
         window.open(`https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`, '_blank');
         showToast(`Membuka WhatsApp (${targetItems.length} item)...`);
@@ -2820,8 +3783,11 @@
         const qty = Math.max(0, Number(document.getElementById('txQty').value) || 0);
         if (qty <= 0) return;
 
-        const unit = document.getElementById('txUnit').value;
-        const deltaAbs = unit === 'pack' ? Math.round(qty * item.packSize) : Math.round(qty);
+        const unitEl = document.getElementById('txUnit');
+        const unitVal = unitEl.value;
+        const unitLabel = unitEl.options[unitEl.selectedIndex]?.text || unitVal;
+        const mult = getTxMultiplier(unitVal);
+        const deltaAbs = Math.round(qty * mult);
         const note = document.getElementById('txNote').value.trim();
         const currentTotal = getTotalPcs(item);
 
@@ -2830,10 +3796,23 @@
           return;
         }
 
+        let lotNote = '';
         if (modalTxContext.type === 'IN') {
           item.inPcs = (item.inPcs || 0) + deltaAbs;
+          applyInToItemLots(item, deltaAbs, unitVal, qty);
         } else {
+          const selectedLotId = document.getElementById('txSourceLot')?.value || 'AUTO';
+          const lots = getItemPackLots(item);
+          if (selectedLotId !== 'AUTO') {
+            const chosen = lots.find(l => l.id === selectedLotId);
+            if (chosen && deltaAbs > chosen.pcs) {
+              showToast(`Stok di "${chosen.label}" hanya ${chosen.pcs.toLocaleString('id-ID')} pcs!`, 'error');
+              return;
+            }
+          }
           item.outPcs = (item.outPcs || 0) + deltaAbs;
+          const deducted = applyOutToItemLots(item, deltaAbs, selectedLotId);
+          if (deducted.length > 0) lotNote = ` • Rincian: ${deducted.join(', ')}`;
         }
         item.updatedAt = Date.now();
         const newBalance = getTotalPcs(item);
@@ -2847,7 +3826,7 @@
           deltaPcs: modalTxContext.type === 'IN' ? deltaAbs : -deltaAbs,
           balancePcs: newBalance,
           packSize: item.packSize,
-          note: `${modalTxContext.type === 'IN' ? 'Masuk' : 'Keluar'} [${getItemCategory(item)}] • ${breakdown}${note ? ' • ' + note : ''}`,
+          note: `${modalTxContext.type === 'IN' ? 'Masuk' : 'Keluar'} [${getItemCategory(item)}] • ${qty} ${unitLabel} = ${deltaAbs.toLocaleString('id-ID')} pcs (${breakdown})${lotNote}${note ? ' • ' + note : ''}`,
           timestamp: Date.now()
         });
 
@@ -2858,7 +3837,7 @@
         showToast(modalTxContext.type === 'IN' ? 'Barang masuk dicatat.' : 'Barang keluar dicatat.');
       });
 
-      ['editPackInput', 'editOpeningInput', 'editInInput', 'editOutInput'].forEach(id => {
+      ['editUnitMode', 'editPackInput', 'editPacksPerDusInput', 'editDusPackSizeInput', 'editPcsPerDusInput', 'editOpeningInput', 'editInInput', 'editOutInput'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.addEventListener('input', updateEditRealtimePreview);
       });
@@ -2871,7 +3850,19 @@
         const item = state.items.find(i => i.id === editingItemId);
         const newName = document.getElementById('editNameInput').value.trim();
         const newCategory = (document.getElementById('editCategoryInput')?.value || '').trim();
-        const newPack = Math.max(0, parseInt(document.getElementById('editPackInput').value, 10) || 0);
+        const newUnitMode = document.getElementById('editUnitMode').value;
+        const rawPackInput = Math.max(0, parseInt(document.getElementById('editPackInput').value, 10) || 0);
+        const rawDusPackSize = Math.max(0, parseInt(document.getElementById('editDusPackSizeInput').value, 10) || 0);
+        const newPacksPerDus = newUnitMode === 'dus_pack_pcs'
+          ? Math.max(0, parseInt(document.getElementById('editPacksPerDusInput').value, 10) || 0)
+          : 0;
+        const newPack = newUnitMode === 'dus_pack_pcs'
+          ? rawDusPackSize
+          : (newUnitMode === 'pack' ? rawPackInput : 0);
+        const newPcsPerDus = newUnitMode === 'dus_pack_pcs'
+          ? newPacksPerDus * newPack
+          : (newUnitMode === 'dus_pcs' ? Math.max(0, parseInt(document.getElementById('editPcsPerDusInput').value, 10) || 0) : 0);
+        const newAltPackSizes = parseAltPackSizes(document.getElementById('editAltPackSizesInput').value, newPack);
         const newOpening = Math.max(0, parseInt(document.getElementById('editOpeningInput').value, 10) || 0);
         const newIn = Math.max(0, parseInt(document.getElementById('editInInput').value, 10) || 0);
         const newOut = Math.max(0, parseInt(document.getElementById('editOutInput').value, 10) || 0);
@@ -2880,10 +3871,15 @@
         const oldBalance = getTotalPcs(item);
         item.name = newName;
         item.category = newCategory;
+        item.unitMode = newUnitMode;
         item.packSize = newPack;
+        item.packsPerDus = newPacksPerDus;
+        item.pcsPerDus = newUnitMode === 'dus_pack_pcs' ? newPacksPerDus * newPack : newPcsPerDus;
+        item.altPackSizes = newAltPackSizes;
         item.openingPcs = newOpening;
         item.inPcs = newIn;
         item.outPcs = newOut;
+        syncItemPackLotsFromTotal(item, newPack);
         item.updatedAt = Date.now();
         const newBalance = getTotalPcs(item);
         state.history.unshift({
@@ -2894,7 +3890,7 @@
           deltaPcs: newBalance - oldBalance,
           balancePcs: newBalance,
           packSize: newPack,
-          note: `Edit [${newCategory || 'Tanpa Kategori'}] (${oldName !== newName ? 'nama→' + newName + ', ' : ''}pak:${newPack}, awal:${newOpening}, masuk:${newIn}, keluar:${newOut})`,
+          note: `Edit [${newCategory || 'Tanpa Kategori'}] (${oldName !== newName ? 'nama→' + newName + ', ' : ''}${getUnitSummaryLabel(item)}, awal:${newOpening}, masuk:${newIn}, keluar:${newOut})`,
           timestamp: Date.now()
         });
         saveState();
@@ -2958,7 +3954,6 @@
         showToast('Semua riwayat berhasil dihapus.');
       });
 
-
       document.getElementById('authTabAdmin').addEventListener('click', () => setAuthTab('admin'));
       document.getElementById('authTabUser').addEventListener('click', () => setAuthTab('user'));
       document.getElementById('authLoginForm').addEventListener('submit', e => {
@@ -2993,7 +3988,6 @@
         try { sessionStorage.removeItem(AUTH_SESSION_KEY); } catch {}
         showAuthOverlay();
       });
-
 
       const btnHeaderMenu = document.getElementById('btnHeaderMenu');
       const headerMenuPopup = document.getElementById('headerMenuPopup');
@@ -3300,7 +4294,7 @@
           isApplyingRemote = true;
           if (remoteItems.length > 0) state.items = remoteItems;
           if (remoteHistory.length > 0) state.history = remoteHistory;
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); if (typeof scheduleCloudPush === 'function') scheduleCloudPush();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
           syncCategoryDatalist();
           renderHome();
           if (activeTab === 'items') renderItemsMaster();
@@ -3367,15 +4361,6 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-      const origSaveState = window.saveState;
-      if (typeof saveState === 'function') {
-        const wrappedSave = function() {
-          saveState();
-          scheduleCloudPush();
-        };
-        window.__stokkuSaveAndSync = wrappedSave;
-      }
-
       const btnSaveCloud = document.getElementById('btnSaveCloudConfig');
       if (btnSaveCloud) {
         btnSaveCloud.addEventListener('click', async () => {
